@@ -213,7 +213,7 @@ Furthermore it is possible to use the Lexer standalone, then you must mark the n
 
 The Semantic interface defines one method that receives all callbacks during parsing:
 
-    doSemantic(Rule rule, List parseResult, List resultRanges)
+    Object doSemantic(Rule rule, List<Object> parseResult, List<Token.Range> resultRanges)
 
 The `parseResult` will contain ...
 

@@ -39,12 +39,12 @@ public class Parser implements Serializable {
 	private Lexer lexer;
 	private ParserTables tables;
 	private transient Semantic semantic;
-	protected Stack stateStack = new Stack();
-	protected Stack valueStack = new Stack();
-	protected Stack rangeStack = new Stack();
+	protected Stack<Integer> stateStack = new Stack<>();
+	protected Stack<Object> valueStack = new Stack<>();
+	protected Stack<Token.Range> rangeStack = new Stack<>();
 	private transient Object result;
-	private transient List inputTokens;
-	private transient List rangeList;
+	private transient List<Object> inputTokens;
+	private transient List<Token.Range> rangeList;
 	private transient Token.Range range = new Token.Range(null, null);
 	private transient PrintStream out;
 	private boolean passExpectedToLexer = true;
@@ -138,7 +138,7 @@ public class Parser implements Serializable {
 	// bottom-up state machine methods
 
 	private Integer top() {
-		return (Integer) stateStack.peek();
+		return stateStack.peek();
 	}
 
 	private void push(Integer state, Object result, Token.Range range) {
@@ -147,8 +147,8 @@ public class Parser implements Serializable {
 	}
 
 	private void pop(int pops) {
-		inputTokens = new ArrayList();
-		rangeList = new ArrayList();
+		inputTokens = new ArrayList<>();
+		rangeList = new ArrayList<>();
 
 		for (int i = 0; i < pops; i++) {
 			stateStack.pop();
@@ -170,7 +170,7 @@ public class Parser implements Serializable {
 			inputTokens.add(0, valueStack.pop());
 
 			// the range pop
-			Token.Range currentRange = (Token.Range) rangeStack.pop();
+			Token.Range currentRange = rangeStack.pop();
 			rangeList.add(0, currentRange);
 
 			if (popIndex == 0) // first pop of right side holds last token value
@@ -239,8 +239,9 @@ public class Parser implements Serializable {
 	 * Token value.
 	 */
 	protected Token getNextToken() throws IOException {
-		Map expected = passExpectedToLexer && top().intValue() >= 0 ? getParserTables()
-				.getExpected(top()) : null;
+		Map<String, Integer> expected = passExpectedToLexer
+				&& top().intValue() >= 0 ? getParserTables().getExpected(top())
+				: null;
 		Token token = lexer.getNextToken(expected);
 		return token;
 	}
@@ -400,12 +401,12 @@ public class Parser implements Serializable {
 
 			lexer.dump(out);
 
-			Map h = getParserTables().getExpected(state);
+			Map<String, Integer> h = getParserTables().getExpected(state);
 			if (h != null) {
 				ensureOut().print("Expected was (one of): ");
 
-				for (Iterator it = h.keySet().iterator(); it.hasNext();) {
-					String s = (String) it.next();
+				for (Iterator<String> it = h.keySet().iterator(); it.hasNext();) {
+					String s = it.next();
 					ensureOut().print(
 							(Token.isEpsilon(s) ? "EOF" : s)
 									+ (it.hasNext() ? ", " : ""));

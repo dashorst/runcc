@@ -113,7 +113,7 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		loadGotoTable();
 		loadParseActionTable();
 
-		terminalsWithoutEpsilon = new ArrayList(12);
+		terminalsWithoutEpsilon = new ArrayList<>(12);
 		terminalsWithoutEpsilon.add("`bnf_chardef`");
 		terminalsWithoutEpsilon.add("\"..\"");
 		terminalsWithoutEpsilon.add("`identifier`");
@@ -128,7 +128,7 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		terminalsWithoutEpsilon.add("';'");
 	}
 	private void loadGotoTable()	{
-		gotoTable = new ArrayList(35);
+		gotoTable = new ArrayList<>(35);
 
 		loadGoto_0();
 		loadGoto_1();
@@ -167,25 +167,25 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		gotoTable.add(null);  // state 34
 	}
 	private void loadGoto_0()	{
-		Hashtable g = new Hashtable(3, 1);
+		Hashtable<String, Integer> g = new Hashtable<>(3, 1);
 		gotoTable.add(g);
 		g.put("syntax", Integer.valueOf(3));
 		g.put("`identifier`", Integer.valueOf(1));
 		g.put("rule", Integer.valueOf(2));
 	}
 	private void loadGoto_1()	{
-		Hashtable g = new Hashtable(1, 1);
+		Hashtable<String, Integer> g = new Hashtable<>(1, 1);
 		gotoTable.add(g);
 		g.put("\"::=\"", Integer.valueOf(4));
 	}
 	private void loadGoto_3()	{
-		Hashtable g = new Hashtable(2, 1);
+		Hashtable<String, Integer> g = new Hashtable<>(2, 1);
 		gotoTable.add(g);
 		g.put("`identifier`", Integer.valueOf(1));
 		g.put("rule", Integer.valueOf(5));
 	}
 	private void loadGoto_4()	{
-		Hashtable g = new Hashtable(14, 1);
+		Hashtable<String, Integer> g = new Hashtable<>(14, 1);
 		gotoTable.add(g);
 		g.put("`identifier`", Integer.valueOf(16));
 		g.put("'('", Integer.valueOf(15));
@@ -203,18 +203,18 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		g.put("quantifiedsequnit", Integer.valueOf(14));
 	}
 	private void loadGoto_6()	{
-		Hashtable g = new Hashtable(2, 1);
+		Hashtable<String, Integer> g = new Hashtable<>(2, 1);
 		gotoTable.add(g);
 		g.put("';'", Integer.valueOf(20));
 		g.put("'|'", Integer.valueOf(21));
 	}
 	private void loadGoto_7()	{
-		Hashtable g = new Hashtable(1, 1);
+		Hashtable<String, Integer> g = new Hashtable<>(1, 1);
 		gotoTable.add(g);
 		g.put("\"..\"", Integer.valueOf(22));
 	}
 	private void loadGoto_9()	{
-		Hashtable g = new Hashtable(11, 1);
+		Hashtable<String, Integer> g = new Hashtable<>(11, 1);
 		gotoTable.add(g);
 		g.put("quantifiedsequnit", Integer.valueOf(23));
 		g.put("'('", Integer.valueOf(15));
@@ -229,19 +229,19 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		g.put("set", Integer.valueOf(19));
 	}
 	private void loadGoto_10()	{
-		Hashtable g = new Hashtable(1, 1);
+		Hashtable<String, Integer> g = new Hashtable<>(1, 1);
 		gotoTable.add(g);
 		g.put("`quantifier`", Integer.valueOf(24));
 	}
 	private void loadGoto_13()	{
-		Hashtable g = new Hashtable(3, 1);
+		Hashtable<String, Integer> g = new Hashtable<>(3, 1);
 		gotoTable.add(g);
 		g.put("intersectionsubtract", Integer.valueOf(27));
 		g.put("intersectionsubtracts", Integer.valueOf(25));
 		g.put("'-'", Integer.valueOf(26));
 	}
 	private void loadGoto_15()	{
-		Hashtable g = new Hashtable(14, 1);
+		Hashtable<String, Integer> g = new Hashtable<>(14, 1);
 		gotoTable.add(g);
 		g.put("`identifier`", Integer.valueOf(16));
 		g.put("'('", Integer.valueOf(15));
@@ -259,7 +259,7 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		g.put("quantifiedsequnit", Integer.valueOf(14));
 	}
 	private void loadGoto_21()	{
-		Hashtable g = new Hashtable(13, 1);
+		Hashtable<String, Integer> g = new Hashtable<>(13, 1);
 		gotoTable.add(g);
 		g.put("intersection", Integer.valueOf(8));
 		g.put("intersectionunit", Integer.valueOf(18));
@@ -276,18 +276,18 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		g.put("`ruleref`", Integer.valueOf(11));
 	}
 	private void loadGoto_22()	{
-		Hashtable g = new Hashtable(1, 1);
+		Hashtable<String, Integer> g = new Hashtable<>(1, 1);
 		gotoTable.add(g);
 		g.put("`bnf_chardef`", Integer.valueOf(30));
 	}
 	private void loadGoto_25()	{
-		Hashtable g = new Hashtable(2, 1);
+		Hashtable<String, Integer> g = new Hashtable<>(2, 1);
 		gotoTable.add(g);
 		g.put("intersectionsubtract", Integer.valueOf(31));
 		g.put("'-'", Integer.valueOf(26));
 	}
 	private void loadGoto_26()	{
-		Hashtable g = new Hashtable(7, 1);
+		Hashtable<String, Integer> g = new Hashtable<>(7, 1);
 		gotoTable.add(g);
 		g.put("`identifier`", Integer.valueOf(16));
 		g.put("`bnf_chardef`", Integer.valueOf(7));
@@ -298,13 +298,13 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		g.put("`stringdef`", Integer.valueOf(17));
 	}
 	private void loadGoto_28()	{
-		Hashtable g = new Hashtable(2, 1);
+		Hashtable<String, Integer> g = new Hashtable<>(2, 1);
 		gotoTable.add(g);
 		g.put("')'", Integer.valueOf(34));
 		g.put("'|'", Integer.valueOf(21));
 	}
 	private void loadParseActionTable()	{
-		parseTable = new ArrayList(35);
+		parseTable = new ArrayList<>(35);
 
 		loadParseAction_0();
 		loadParseAction_1();
@@ -343,29 +343,29 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		loadParseAction_34();
 	}
 	private void loadParseAction_0()	{
-		Hashtable p = new Hashtable(1, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(1, 1);
 		parseTable.add(p);
 		p.put("`identifier`", Integer.valueOf(-2));
 	}
 	private void loadParseAction_1()	{
-		Hashtable p = new Hashtable(1, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(1, 1);
 		parseTable.add(p);
 		p.put("\"::=\"", Integer.valueOf(-2));
 	}
 	private void loadParseAction_2()	{
-		Hashtable p = new Hashtable(2, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(2, 1);
 		parseTable.add(p);
 		p.put("`identifier`", Integer.valueOf(2));
 		p.put("\"EoI\"", Integer.valueOf(2));
 	}
 	private void loadParseAction_3()	{
-		Hashtable p = new Hashtable(2, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(2, 1);
 		parseTable.add(p);
 		p.put("`identifier`", Integer.valueOf(-2));
 		p.put("\"EoI\"", Integer.valueOf(0));
 	}
 	private void loadParseAction_4()	{
-		Hashtable p = new Hashtable(7, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(7, 1);
 		parseTable.add(p);
 		p.put("'|'", Integer.valueOf(22));
 		p.put("'('", Integer.valueOf(-2));
@@ -376,19 +376,19 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("`stringdef`", Integer.valueOf(-2));
 	}
 	private void loadParseAction_5()	{
-		Hashtable p = new Hashtable(2, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(2, 1);
 		parseTable.add(p);
 		p.put("`identifier`", Integer.valueOf(1));
 		p.put("\"EoI\"", Integer.valueOf(1));
 	}
 	private void loadParseAction_6()	{
-		Hashtable p = new Hashtable(2, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(2, 1);
 		parseTable.add(p);
 		p.put("';'", Integer.valueOf(-2));
 		p.put("'|'", Integer.valueOf(-2));
 	}
 	private void loadParseAction_7()	{
-		Hashtable p = new Hashtable(11, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(11, 1);
 		parseTable.add(p);
 		p.put("`identifier`", Integer.valueOf(7));
 		p.put("'('", Integer.valueOf(7));
@@ -403,7 +403,7 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("\"..\"", Integer.valueOf(-2));
 	}
 	private void loadParseAction_8()	{
-		Hashtable p = new Hashtable(9, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(9, 1);
 		parseTable.add(p);
 		p.put("`ruleref`", Integer.valueOf(14));
 		p.put("';'", Integer.valueOf(14));
@@ -416,7 +416,7 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("`bnf_chardef`", Integer.valueOf(14));
 	}
 	private void loadParseAction_9()	{
-		Hashtable p = new Hashtable(8, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(8, 1);
 		parseTable.add(p);
 		p.put("`bnf_chardef`", Integer.valueOf(-2));
 		p.put("`ruleref`", Integer.valueOf(-2));
@@ -428,7 +428,7 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("`identifier`", Integer.valueOf(-2));
 	}
 	private void loadParseAction_10()	{
-		Hashtable p = new Hashtable(9, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(9, 1);
 		parseTable.add(p);
 		p.put("`identifier`", Integer.valueOf(18));
 		p.put("'('", Integer.valueOf(18));
@@ -441,7 +441,7 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("'|'", Integer.valueOf(18));
 	}
 	private void loadParseAction_11()	{
-		Hashtable p = new Hashtable(10, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(10, 1);
 		parseTable.add(p);
 		p.put("`ruleref`", Integer.valueOf(6));
 		p.put("';'", Integer.valueOf(6));
@@ -455,14 +455,14 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("`bnf_chardef`", Integer.valueOf(6));
 	}
 	private void loadParseAction_12()	{
-		Hashtable p = new Hashtable(3, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(3, 1);
 		parseTable.add(p);
 		p.put("')'", Integer.valueOf(24));
 		p.put("';'", Integer.valueOf(24));
 		p.put("'|'", Integer.valueOf(24));
 	}
 	private void loadParseAction_13()	{
-		Hashtable p = new Hashtable(10, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(10, 1);
 		parseTable.add(p);
 		p.put("';'", Integer.valueOf(9));
 		p.put("')'", Integer.valueOf(9));
@@ -476,7 +476,7 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("'('", Integer.valueOf(9));
 	}
 	private void loadParseAction_14()	{
-		Hashtable p = new Hashtable(8, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(8, 1);
 		parseTable.add(p);
 		p.put("';'", Integer.valueOf(20));
 		p.put("`ruleref`", Integer.valueOf(20));
@@ -488,7 +488,7 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("`stringdef`", Integer.valueOf(20));
 	}
 	private void loadParseAction_15()	{
-		Hashtable p = new Hashtable(7, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(7, 1);
 		parseTable.add(p);
 		p.put("')'", Integer.valueOf(22));
 		p.put("'|'", Integer.valueOf(22));
@@ -499,7 +499,7 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("`stringdef`", Integer.valueOf(-2));
 	}
 	private void loadParseAction_16()	{
-		Hashtable p = new Hashtable(10, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(10, 1);
 		parseTable.add(p);
 		p.put("`ruleref`", Integer.valueOf(5));
 		p.put("';'", Integer.valueOf(5));
@@ -513,7 +513,7 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("`bnf_chardef`", Integer.valueOf(5));
 	}
 	private void loadParseAction_17()	{
-		Hashtable p = new Hashtable(10, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(10, 1);
 		parseTable.add(p);
 		p.put("`ruleref`", Integer.valueOf(8));
 		p.put("';'", Integer.valueOf(8));
@@ -527,7 +527,7 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("`bnf_chardef`", Integer.valueOf(8));
 	}
 	private void loadParseAction_18()	{
-		Hashtable p = new Hashtable(9, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(9, 1);
 		parseTable.add(p);
 		p.put("`ruleref`", Integer.valueOf(15));
 		p.put("';'", Integer.valueOf(15));
@@ -540,7 +540,7 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("`bnf_chardef`", Integer.valueOf(15));
 	}
 	private void loadParseAction_19()	{
-		Hashtable p = new Hashtable(10, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(10, 1);
 		parseTable.add(p);
 		p.put("`ruleref`", Integer.valueOf(4));
 		p.put("';'", Integer.valueOf(4));
@@ -554,13 +554,13 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("`bnf_chardef`", Integer.valueOf(4));
 	}
 	private void loadParseAction_20()	{
-		Hashtable p = new Hashtable(2, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(2, 1);
 		parseTable.add(p);
 		p.put("`identifier`", Integer.valueOf(25));
 		p.put("\"EoI\"", Integer.valueOf(25));
 	}
 	private void loadParseAction_21()	{
-		Hashtable p = new Hashtable(8, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(8, 1);
 		parseTable.add(p);
 		p.put("`ruleref`", Integer.valueOf(-2));
 		p.put("'|'", Integer.valueOf(22));
@@ -572,12 +572,12 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("'('", Integer.valueOf(-2));
 	}
 	private void loadParseAction_22()	{
-		Hashtable p = new Hashtable(1, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(1, 1);
 		parseTable.add(p);
 		p.put("`bnf_chardef`", Integer.valueOf(-2));
 	}
 	private void loadParseAction_23()	{
-		Hashtable p = new Hashtable(8, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(8, 1);
 		parseTable.add(p);
 		p.put("';'", Integer.valueOf(19));
 		p.put("`ruleref`", Integer.valueOf(19));
@@ -589,7 +589,7 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("`stringdef`", Integer.valueOf(19));
 	}
 	private void loadParseAction_24()	{
-		Hashtable p = new Hashtable(8, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(8, 1);
 		parseTable.add(p);
 		p.put("';'", Integer.valueOf(17));
 		p.put("`ruleref`", Integer.valueOf(17));
@@ -601,7 +601,7 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("`stringdef`", Integer.valueOf(17));
 	}
 	private void loadParseAction_25()	{
-		Hashtable p = new Hashtable(10, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(10, 1);
 		parseTable.add(p);
 		p.put("`identifier`", Integer.valueOf(13));
 		p.put("')'", Integer.valueOf(13));
@@ -615,7 +615,7 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("'-'", Integer.valueOf(-2));
 	}
 	private void loadParseAction_26()	{
-		Hashtable p = new Hashtable(4, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(4, 1);
 		parseTable.add(p);
 		p.put("`stringdef`", Integer.valueOf(-2));
 		p.put("`ruleref`", Integer.valueOf(-2));
@@ -623,7 +623,7 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("`bnf_chardef`", Integer.valueOf(-2));
 	}
 	private void loadParseAction_27()	{
-		Hashtable p = new Hashtable(10, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(10, 1);
 		parseTable.add(p);
 		p.put("`ruleref`", Integer.valueOf(11));
 		p.put("';'", Integer.valueOf(11));
@@ -637,20 +637,20 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("`bnf_chardef`", Integer.valueOf(11));
 	}
 	private void loadParseAction_28()	{
-		Hashtable p = new Hashtable(2, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(2, 1);
 		parseTable.add(p);
 		p.put("')'", Integer.valueOf(-2));
 		p.put("'|'", Integer.valueOf(-2));
 	}
 	private void loadParseAction_29()	{
-		Hashtable p = new Hashtable(3, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(3, 1);
 		parseTable.add(p);
 		p.put("')'", Integer.valueOf(23));
 		p.put("';'", Integer.valueOf(23));
 		p.put("'|'", Integer.valueOf(23));
 	}
 	private void loadParseAction_30()	{
-		Hashtable p = new Hashtable(10, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(10, 1);
 		parseTable.add(p);
 		p.put("`ruleref`", Integer.valueOf(3));
 		p.put("';'", Integer.valueOf(3));
@@ -664,7 +664,7 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("`bnf_chardef`", Integer.valueOf(3));
 	}
 	private void loadParseAction_31()	{
-		Hashtable p = new Hashtable(10, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(10, 1);
 		parseTable.add(p);
 		p.put("`ruleref`", Integer.valueOf(10));
 		p.put("';'", Integer.valueOf(10));
@@ -678,7 +678,7 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("`bnf_chardef`", Integer.valueOf(10));
 	}
 	private void loadParseAction_32()	{
-		Hashtable p = new Hashtable(10, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(10, 1);
 		parseTable.add(p);
 		p.put("`ruleref`", Integer.valueOf(9));
 		p.put("';'", Integer.valueOf(9));
@@ -692,7 +692,7 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("`bnf_chardef`", Integer.valueOf(9));
 	}
 	private void loadParseAction_33()	{
-		Hashtable p = new Hashtable(10, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(10, 1);
 		parseTable.add(p);
 		p.put("`ruleref`", Integer.valueOf(12));
 		p.put("';'", Integer.valueOf(12));
@@ -706,7 +706,7 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 		p.put("`bnf_chardef`", Integer.valueOf(12));
 	}
 	private void loadParseAction_34()	{
-		Hashtable p = new Hashtable(9, 1);
+		Hashtable<String, Integer> p = new Hashtable<>(9, 1);
 		parseTable.add(p);
 		p.put("`ruleref`", Integer.valueOf(16));
 		p.put("';'", Integer.valueOf(16));

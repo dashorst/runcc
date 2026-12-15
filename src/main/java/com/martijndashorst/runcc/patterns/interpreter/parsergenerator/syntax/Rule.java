@@ -13,11 +13,11 @@ import java.util.List;
  */
 
 public class Rule implements Serializable {
-	private List symbols;
+	private List<String> symbols;
 
 	/** Source generator constructor. */
 	public Rule(String nonterminal, int rightSize) {
-		this(new ArrayList(rightSize + 1));
+		this(new ArrayList<>(rightSize + 1));
 		symbols.add(nonterminal);
 	}
 
@@ -33,7 +33,7 @@ public class Rule implements Serializable {
 	 * Constructing a rule from a String List, first element is interpreted as
 	 * nonterminal.
 	 */
-	public Rule(List symbols) {
+	public Rule(List<String> symbols) {
 		if (symbols == null)
 			throw new IllegalArgumentException(
 					"Can not construct rule without nonterminal: " + symbols);
@@ -45,7 +45,7 @@ public class Rule implements Serializable {
 	}
 
 	public String getNonterminal() {
-		return (String) symbols.get(0);
+		return symbols.get(0);
 	}
 
 	public int rightSize() {
@@ -53,7 +53,7 @@ public class Rule implements Serializable {
 	}
 
 	public String getRightSymbol(int i) {
-		return (String) symbols.get(i + 1);
+		return symbols.get(i + 1);
 	}
 
 	public void setRightSymbol(String symbol, int i) {

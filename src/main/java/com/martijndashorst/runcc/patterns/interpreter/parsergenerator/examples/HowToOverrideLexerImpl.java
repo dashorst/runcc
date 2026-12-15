@@ -8,6 +8,7 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Parser;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Token;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.builder.SerializedLexer;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.builder.SerializedParser;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.Consumer;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.LexerBuilder;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.LexerException;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.LexerImpl;
@@ -25,7 +26,8 @@ public class HowToOverrideLexerImpl {
 	public static void main(String args[]) throws Exception {
 		// a Lexer derivate class that prints a message
 		class OverrideLexer extends LexerImpl {
-			public OverrideLexer(List ignoredSymbols, Map charConsumers) {
+			public OverrideLexer(List<String> ignoredSymbols,
+					Map<String, Consumer> charConsumers) {
 				super(ignoredSymbols, charConsumers);
 			}
 
@@ -47,7 +49,7 @@ public class HowToOverrideLexerImpl {
 				return new SerializedLexer() {
 					@Override
 					protected LexerBuilder newLexerBuilder(Syntax syntax,
-							List ignoredSymbols) // override LexerBuilder
+							List<String> ignoredSymbols) // override LexerBuilder
 													// factory method
 							throws LexerException, SyntaxException {
 						return new LexerBuilder(syntax, ignoredSymbols) {

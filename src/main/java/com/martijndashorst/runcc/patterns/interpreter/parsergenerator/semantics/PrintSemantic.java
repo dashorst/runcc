@@ -15,15 +15,16 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Rul
 
 public class PrintSemantic implements Semantic {
 	@Override
-	public Object doSemantic(Rule rule, List inputTokens, List ranges) {
+	public Object doSemantic(Rule rule, List<Object> inputTokens,
+			List<Token.Range> ranges) {
 		StringBuffer sb = new StringBuffer();
 		for (int i = 0; i < inputTokens.size(); i++)
 			sb.append((i > 0 ? " " : "") + inputTokens.get(i).toString());
 
 		String range = "";
 		if (ranges.size() > 0) {
-			Token.Range startRange = (Token.Range) ranges.get(0);
-			Token.Range endRange = (Token.Range) ranges.get(ranges.size() - 1);
+			Token.Range startRange = ranges.get(0);
+			Token.Range endRange = ranges.get(ranges.size() - 1);
 			range = startRange.start + "-" + endRange.end;
 		}
 

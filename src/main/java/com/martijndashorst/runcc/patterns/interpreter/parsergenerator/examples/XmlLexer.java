@@ -130,7 +130,7 @@ public class XmlLexer {
 		}
 
 		@Override
-		public Set getIgnoredNonterminals() {
+		public Set<String> getIgnoredNonterminals() {
 			return null;
 		}
 

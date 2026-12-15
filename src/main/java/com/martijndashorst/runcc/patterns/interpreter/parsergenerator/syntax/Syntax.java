@@ -21,15 +21,15 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Token;
  */
 
 public class Syntax implements Serializable {
-	private List rules;
-	private Hashtable ruleHash;
+	private List<Rule> rules;
+	private Hashtable<Rule, Rule> ruleHash;
 
 	public Syntax() {
-		this(new ArrayList());
+		this(new ArrayList<>());
 	}
 
 	public Syntax(int size) {
-		this(new ArrayList(size));
+		this(new ArrayList<>(size));
 	}
 
 	public Syntax(String[][] rules) {
@@ -40,15 +40,16 @@ public class Syntax implements Serializable {
 		this(SyntaxUtil.catenizeRulesUnique(ruleSets));
 	}
 
-	public Syntax(List rules) {
+	/** Constructs a syntax from a List, see <i>appendRules()</i>. */
+	public Syntax(List<?> rules) {
 		appendRules(rules);
 	}
 
 	/**
-	 * Append rules to this syntax. List elements can be Rule or List, second
-	 * will be converted to Rule.
+	 * Append rules to this syntax. List elements can be Rule or List of
+	 * String, second will be converted to Rule.
 	 */
-	public void appendRules(List rules) {
+	public void appendRules(List<?> rules) {
 		if (rules != null) {
 			if (rules.size() > 0) {
 				if (this.rules == null) {
@@ -57,11 +58,15 @@ public class Syntax implements Serializable {
 
 				for (int i = 0; i < rules.size(); i++) {
 					Object o = rules.get(i);
-					if (o instanceof Rule)
+					if (o instanceof Rule) {
 						addRule((Rule) o);
-					else
-						// must convert from List to Rule
-						addRule(new Rule((List) o));
+					} else { // must convert from List to Rule
+						// elements are Rule or List of String by contract, the
+						// type system can not express that alternative
+						@SuppressWarnings("unchecked")
+						List<String> symbols = (List<String>) o;
+						addRule(new Rule(symbols));
+					}
 				}
 			} else {
 				if (this.rules == null) {
@@ -78,7 +83,7 @@ public class Syntax implements Serializable {
 
 	/** Returns the rule at the given position. */
 	public Rule getRule(int i) {
-		return (Rule) rules.get(i);
+		return rules.get(i);
 	}
 
 	/** Appends a new rule to this Syntax. */
@@ -107,18 +112,18 @@ public class Syntax implements Serializable {
 		rules.remove(index);
 	}
 
-	private void allocateRules(List rules) {
+	private void allocateRules(List<?> rules) {
 		int size = rules == null || rules.size() <= 0 ? 64 : rules.size();
-		this.rules = new ArrayList(size);
-		this.ruleHash = new Hashtable(size);
+		this.rules = new ArrayList<>(size);
+		this.ruleHash = new Hashtable<>(size);
 	}
 
 	/**
 	 * Returns a List of top level Rules (that do not appear on right side of
 	 * any contained rule).
 	 */
-	public List findStartRules() {
-		List roots = new ArrayList(1);
+	public List<Rule> findStartRules() {
+		List<Rule> roots = new ArrayList<>(1);
 
 		for (int i = 0; i < size(); i++) {
 			Rule rule = getRule(i);
@@ -227,18 +232,18 @@ public class Syntax implements Serializable {
 	 *            the syntax to copy rules from
 	 */
 	public void resolveFrom(Syntax resolvingSyntax) {
-		Set unresolved = getUnresolvedNonterminals();
-		Map done = new Hashtable();
-		for (Iterator it = unresolved.iterator(); it.hasNext();) {
-			getRulesUnderSymbol((String) it.next(), resolvingSyntax, done);
+		Set<String> unresolved = getUnresolvedNonterminals();
+		Map<String, String> done = new Hashtable<>();
+		for (Iterator<String> it = unresolved.iterator(); it.hasNext();) {
+			getRulesUnderSymbol(it.next(), resolvingSyntax, done);
 		}
 	}
 
 	/**
 	 * Returns a set of nonterminals that have no rule within this syntax.
 	 */
-	public Set getUnresolvedNonterminals() {
-		Set unresolved = new HashSet();
+	public Set<String> getUnresolvedNonterminals() {
+		Set<String> unresolved = new HashSet<>();
 		for (int j = 0; j < size(); j++) {
 			Rule rule = getRule(j);
 			for (int i = 0; i < rule.rightSize(); i++) {
@@ -254,7 +259,7 @@ public class Syntax implements Serializable {
 	}
 
 	private void getRulesUnderSymbol(String nonterminal, Syntax sourceSyntax,
-			Map done) {
+			Map<String, String> done) {
 		if (done.get(nonterminal) != null)
 			return;
 		done.put(nonterminal, nonterminal);

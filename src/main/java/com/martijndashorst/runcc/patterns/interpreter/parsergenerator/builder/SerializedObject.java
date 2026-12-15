@@ -104,7 +104,7 @@ class SerializedObject {
 		else if (syntaxInput instanceof String[][])
 			syntax = new Syntax((String[][]) syntaxInput);
 		else if (syntaxInput instanceof List)
-			syntax = new Syntax((List) syntaxInput);
+			syntax = new Syntax((List<?>) syntaxInput);
 		else
 			syntax = new SyntaxBuilder(syntaxInput).getSyntax();
 

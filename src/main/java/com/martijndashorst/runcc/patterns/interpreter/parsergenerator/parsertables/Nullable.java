@@ -24,7 +24,7 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Syn
  * @author (c) 2000, Fritz Ritzberger
  */
 
-class Nullable extends Hashtable {
+class Nullable extends Hashtable<String, Boolean> {
 	/** The special empty symbol. */
 	public static final String NULL = "";
 
@@ -37,25 +37,25 @@ class Nullable extends Hashtable {
 	 * @param nonterminals
 	 *            pre-built list of nonterminals.
 	 */
-	public Nullable(Syntax syntax, List nonterminals)
+	public Nullable(Syntax syntax, List<String> nonterminals)
 			throws ParserBuildException {
 		// loop nonterminals
-		Map done = new Hashtable(nonterminals.size()); // avoid endless loops
+		Map<String, String> done = new Hashtable<>(nonterminals.size()); // avoid endless loops
 		for (int i = 0; i < nonterminals.size(); i++) {
-			String nt = (String) nonterminals.get(i);
+			String nt = nonterminals.get(i);
 			checkNullability(syntax, nt, done);
 		}
 	}
 
 	/** Returns true if passed nonterminal is nullable, else false. */
 	public boolean isNullable(String nonterminal) {
-		Boolean nullable = (Boolean) get(nonterminal);
+		Boolean nullable = get(nonterminal);
 		return nullable.booleanValue();
 	}
 
-	private boolean checkNullability(Syntax syntax, String nonterm, Map done)
-			throws ParserBuildException {
-		Boolean n = (Boolean) get(nonterm);
+	private boolean checkNullability(Syntax syntax, String nonterm,
+			Map<String, String> done) throws ParserBuildException {
+		Boolean n = get(nonterm);
 		if (n != null)
 			return n.booleanValue();
 
@@ -138,32 +138,32 @@ class Nullable extends Hashtable {
 	// test main
 
 	public static void main(String[] args) {
-		List nt = new ArrayList();
+		List<String> nt = new ArrayList<>();
 		nt.add("S");
 		nt.add("T");
 		nt.add("F");
 		nt.add("L");
 
-		List sx = new ArrayList();
+		List<List<String>> sx = new ArrayList<>();
 
-		List r = new ArrayList();
+		List<String> r = new ArrayList<>();
 		r.add("S");
 		r.add("T");
 		r.add("L");
 		r.add("F");
 		sx.add(r);
 
-		r = new ArrayList();
+		r = new ArrayList<>();
 		r.add("S");
 		r.add("T");
 		r.add("F");
 		sx.add(r);
 
-		r = new ArrayList();
+		r = new ArrayList<>();
 		r.add("T");
 		sx.add(r);
 
-		r = new ArrayList();
+		r = new ArrayList<>();
 		r.add("F");
 		// r.add("S");
 		sx.add(r);

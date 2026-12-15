@@ -41,28 +41,28 @@ public abstract class AbstractParserTables implements ParserTables,
 	 * The GOTO-table with all possible follow states. As much lines as states
 	 * and columns as terminals and nonterminals are present.
 	 */
-	protected List gotoTable;
+	protected List<Map<String, Integer>> gotoTable;
 
 	/**
 	 * The PARSE-ACTION table with SHIFT and REDUCE entries. As much lines as
 	 * states and as much columns as terminals are present.
 	 */
-	protected List parseTable;
+	protected List<Map<String, Integer>> parseTable;
 
 	/**
 	 * Non-terminals and terminals, without EPSILON, with START-symbol: column
 	 * header of GOTO-table.
 	 */
-	protected transient List symbols = new ArrayList();
+	protected transient List<String> symbols = new ArrayList<>();
 
 	/** Terminals, with EPSILON: column header of PARSE-ACTION table. */
-	protected transient List terminals = new ArrayList();
+	protected transient List<String> terminals = new ArrayList<>();
 
 	/** Terminals, without EPSILON: tokens for the Lexer. */
-	protected List terminalsWithoutEpsilon = new ArrayList();
+	protected List<String> terminalsWithoutEpsilon = new ArrayList<>();
 
 	/** Non-terminals, with START-symbol. */
-	protected transient List nonterminals = new ArrayList();
+	protected transient List<String> nonterminals = new ArrayList<>();
 
 	/**
 	 * Helper for the cell width of printed tables. Can be set manually if
@@ -86,9 +86,9 @@ public abstract class AbstractParserTables implements ParserTables,
 	@Override
 	public Integer getGotoState(Integer currentState, String symbol) {
 		Integer state = null;
-		Map map = (Map) gotoTable.get(currentState.intValue());
+		Map<String, Integer> map = gotoTable.get(currentState.intValue());
 		if (map != null)
-			state = (Integer) map.get(symbol);
+			state = map.get(symbol);
 		return state == null ? ParserTables.ERROR : state;
 	}
 
@@ -104,9 +104,9 @@ public abstract class AbstractParserTables implements ParserTables,
 	@Override
 	public Integer getParseAction(Integer currentState, String terminal) {
 		Integer action = null;
-		Map map = (Map) parseTable.get(currentState.intValue());
+		Map<String, Integer> map = parseTable.get(currentState.intValue());
 		if (map != null)
-			action = (Integer) map.get(terminal);
+			action = map.get(terminal);
 		return action == null ? ParserTables.ERROR : action;
 	}
 
@@ -115,7 +115,7 @@ public abstract class AbstractParserTables implements ParserTables,
 	 * EPSILON.
 	 */
 	@Override
-	public List getTerminals() {
+	public List<String> getTerminals() {
 		return terminalsWithoutEpsilon;
 	}
 
@@ -130,8 +130,8 @@ public abstract class AbstractParserTables implements ParserTables,
 	 * state, contained in keySet iterator.
 	 */
 	@Override
-	public Map getExpected(Integer state) {
-		return (Map) parseTable.get(state.intValue());
+	public Map<String, Integer> getExpected(Integer state) {
+		return parseTable.get(state.intValue());
 	}
 
 	/**
@@ -143,22 +143,20 @@ public abstract class AbstractParserTables implements ParserTables,
 	 * @param syntax
 	 *            can be null for precompiled tables, else the syntax to build.
 	 */
-	public static AbstractParserTables construct(Class parserType, Syntax syntax)
+	public static AbstractParserTables construct(
+			Class<? extends AbstractParserTables> parserType, Syntax syntax)
 			throws Exception {
-		Constructor constr;
+		Constructor<? extends AbstractParserTables> constr;
 		if (syntax == null) { // load compiled table
-			constr = parserType.getConstructor(new Class[0]);
-			return (AbstractParserTables) constr.newInstance(new Object[0]);
+			constr = parserType.getConstructor();
+			return constr.newInstance();
 		} else { // build tables from scratch
 			try { // if this fails
-				constr = parserType.getConstructor(new Class[] { syntax
-						.getClass() });
+				constr = parserType.getConstructor(syntax.getClass());
 			} catch (Exception e) { // try Object as parameter for Constructor
-				constr = parserType
-						.getConstructor(new Class[] { Object.class });
+				constr = parserType.getConstructor(Object.class);
 			}
-			return (AbstractParserTables) constr
-					.newInstance(new Object[] { syntax });
+			return constr.newInstance(syntax);
 		}
 	}
 
@@ -203,15 +201,15 @@ public abstract class AbstractParserTables implements ParserTables,
 			dumpTable("PARSE-ACTION TABLE", terminals, parseTable, out);
 	}
 
-	protected void dumpTable(String title, List head, List table,
-			PrintStream out) {
+	protected void dumpTable(String title, List<String> head,
+			List<Map<String, Integer>> table, PrintStream out) {
 		out.println(title);
 		out.println(dummy(title.length(), "="));
 
 		// if no CELLWIDTH is set, estimate maximum cell width
 		if (CELLWIDTH <= 0) {
-			for (Iterator it = head.iterator(); it.hasNext();) {
-				String s = (String) it.next();
+			for (Iterator<String> it = head.iterator(); it.hasNext();) {
+				String s = it.next();
 				if (s.length() > CELLWIDTH && it.hasNext()) // not last
 					CELLWIDTH = s.length() + 1;
 			}
@@ -219,8 +217,8 @@ public abstract class AbstractParserTables implements ParserTables,
 
 		// print table header
 		dumpCell(" | ", CELLWIDTH, false, out);
-		for (Iterator it = head.iterator(); it.hasNext();) {
-			String s = (String) it.next();
+		for (Iterator<String> it = head.iterator(); it.hasNext();) {
+			String s = it.next();
 			if (Token.isEpsilon(s))
 				s = "<EOF>";
 			dumpCell(s, CELLWIDTH, !it.hasNext(), out);
@@ -230,14 +228,14 @@ public abstract class AbstractParserTables implements ParserTables,
 		out.println(dummy(CELLWIDTH * (head.size() + 1), "_"));
 
 		int i = 0;
-		for (Iterator it = table.iterator(); it.hasNext(); i++) {
-			Map h = (Map) it.next();
+		for (Iterator<Map<String, Integer>> it = table.iterator(); it.hasNext(); i++) {
+			Map<String, Integer> h = it.next();
 
 			dumpCell(Integer.toString(i) + " | ", CELLWIDTH, false, out);
-			for (Iterator it2 = head.iterator(); it2.hasNext();) {
-				String symbol = (String) it2.next();
+			for (Iterator<String> it2 = head.iterator(); it2.hasNext();) {
+				String symbol = it2.next();
 
-				Integer intg = h != null ? (Integer) h.get(symbol) : null;
+				Integer intg = h != null ? h.get(symbol) : null;
 				String digit = intg == null ? "-" : intg
 						.equals(ParserTables.SHIFT) ? "SH" : intg
 						.equals(ParserTables.ACCEPT) ? "AC" : intg.toString();
@@ -358,7 +356,7 @@ public abstract class AbstractParserTables implements ParserTables,
 		fwrite("\n");
 
 		// load terminal list that gets passed to Lexer
-		fwrite("		terminalsWithoutEpsilon = new ArrayList("
+		fwrite("		terminalsWithoutEpsilon = new ArrayList<>("
 				+ terminalsWithoutEpsilon.size() + ");\n");
 		for (int i = 0; i < terminalsWithoutEpsilon.size(); i++)
 			fwrite("		terminalsWithoutEpsilon.add(\""
@@ -369,10 +367,10 @@ public abstract class AbstractParserTables implements ParserTables,
 
 		// method to load Goto table
 		fwrite("	private void loadGotoTable()	{\n");
-		fwrite("		gotoTable = new ArrayList(" + gotoTable.size() + ");\n");
+		fwrite("		gotoTable = new ArrayList<>(" + gotoTable.size() + ");\n");
 		fwrite("\n");
 		for (int i = 0; i < gotoTable.size(); i++) {
-			Map g = (Map) gotoTable.get(i);
+			Map<String, Integer> g = gotoTable.get(i);
 			if (g == null)
 				fwrite("		gotoTable.add(null);  // state " + i);
 			else
@@ -384,14 +382,15 @@ public abstract class AbstractParserTables implements ParserTables,
 		// every goto state is a method as Java can not load methods bigger than
 		// 65563 Bytes
 		for (int i = 0; i < gotoTable.size(); i++) {
-			Map g = (Map) gotoTable.get(i);
+			Map<String, Integer> g = gotoTable.get(i);
 			if (g != null) {
 				fwrite("	private void loadGoto_" + i + "()	{\n");
-				fwrite("		Hashtable g = new Hashtable(" + g.size() + ", 1);\n");
+				fwrite("		Hashtable<String, Integer> g = new Hashtable<>("
+						+ g.size() + ", 1);\n");
 				fwrite("		gotoTable.add(g);\n");
-				for (Iterator it = g.keySet().iterator(); it.hasNext();) {
-					String key = (String) it.next();
-					Object value = g.get(key);
+				for (Iterator<String> it = g.keySet().iterator(); it.hasNext();) {
+					String key = it.next();
+					Integer value = g.get(key);
 					fwrite("		g.put(\"" + sub(key) + "\", Integer.valueOf(" + value
 							+ "));\n");
 				}
@@ -401,10 +400,10 @@ public abstract class AbstractParserTables implements ParserTables,
 
 		// method to load Parse-Action table
 		fwrite("	private void loadParseActionTable()	{\n");
-		fwrite("		parseTable = new ArrayList(" + parseTable.size() + ");\n");
+		fwrite("		parseTable = new ArrayList<>(" + parseTable.size() + ");\n");
 		fwrite("\n");
 		for (int i = 0; i < parseTable.size(); i++) {
-			Map p = (Map) parseTable.get(i);
+			Map<String, Integer> p = parseTable.get(i);
 			if (p == null)
 				fwrite("		parseTable.add(null);  // state " + i);
 			else
@@ -416,14 +415,15 @@ public abstract class AbstractParserTables implements ParserTables,
 		// every action state is a method as Java can not load methods bigger
 		// than 65563 Bytes
 		for (int i = 0; i < parseTable.size(); i++) {
-			Map p = (Map) parseTable.get(i);
+			Map<String, Integer> p = parseTable.get(i);
 			if (p != null) {
 				fwrite("	private void loadParseAction_" + i + "()	{\n");
-				fwrite("		Hashtable p = new Hashtable(" + p.size() + ", 1);\n");
+				fwrite("		Hashtable<String, Integer> p = new Hashtable<>("
+						+ p.size() + ", 1);\n");
 				fwrite("		parseTable.add(p);\n");
-				for (Iterator it = p.keySet().iterator(); it.hasNext();) {
-					String key = (String) it.next();
-					Object value = p.get(key);
+				for (Iterator<String> it = p.keySet().iterator(); it.hasNext();) {
+					String key = it.next();
+					Integer value = p.get(key);
 					fwrite("		p.put(\"" + sub(key) + "\", Integer.valueOf(" + value
 							+ "));\n");
 				}
@@ -441,8 +441,8 @@ public abstract class AbstractParserTables implements ParserTables,
 		return fileName;
 	}
 
-	private String sub(Object o) {
-		return SyntaxUtil.maskQuoteAndBackslash((String) o);
+	private String sub(String s) {
+		return SyntaxUtil.maskQuoteAndBackslash(s);
 	}
 
 }

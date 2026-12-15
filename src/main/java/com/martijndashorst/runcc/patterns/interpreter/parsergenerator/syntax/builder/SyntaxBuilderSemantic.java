@@ -70,7 +70,7 @@ public class SyntaxBuilderSemantic implements Semantic
 		//{ "ignored", "`newlines`" },
 	};
 	
-	private List initialNonterminals;
+	private List<String> initialNonterminals;
 	
 
 	/**
@@ -84,12 +84,12 @@ public class SyntaxBuilderSemantic implements Semantic
 		Creates a syntax builder semantic that resolves parenthesis and quantifiers.
 		All nonterminals read from the processed syntax will be collected into the passed List.
 	*/
-	public SyntaxBuilderSemantic(List initialNonterminals)	{
+	public SyntaxBuilderSemantic(List<String> initialNonterminals)	{
 		this.initialNonterminals = initialNonterminals;
 	}
 	
 
-	public Object doSemantic(Rule rule, List inputTokens, List ranges)	{
+	public Object doSemantic(Rule rule, List<Object> inputTokens, List<Token.Range> ranges)	{
 		String nt = rule.getNonterminal();
 
 		if (nt.equals("set"))
@@ -103,12 +103,12 @@ public class SyntaxBuilderSemantic implements Semantic
 
 		if (nt.equals("intersectionsubtracts"))
 			if (inputTokens.size() == 2)
-				return appendAll((List) inputTokens.get(0), (List)inputTokens.get(1));
+				return appendAll(asList(inputTokens.get(0)), asList(inputTokens.get(1)));
 			else
 				return inputTokens.get(0);
 
 		if (nt.equals("intersection"))
-			return insertAtStart(inputTokens.get(0), (List) inputTokens.get(1));
+			return insertAtStart(inputTokens.get(0), asList(inputTokens.get(1)));
 
 		if (nt.equals("sequnit"))
 			if (inputTokens.size() == 3)
@@ -124,7 +124,7 @@ public class SyntaxBuilderSemantic implements Semantic
 
 		if (nt.equals("sequence"))
 			if (inputTokens.size() == 2)
-				return append((List) inputTokens.get(0), inputTokens.get(1));
+				return append(asList(inputTokens.get(0)), inputTokens.get(1));
 			else
 				return inputTokens;
 
@@ -133,16 +133,16 @@ public class SyntaxBuilderSemantic implements Semantic
 
 		if (nt.equals("unionseq"))
 			if (inputTokens.size() == 3)
-				return append((List) inputTokens.get(0), (List) inputTokens.get(2));
+				return append(asList(inputTokens.get(0)), asList(inputTokens.get(2)));
 			else
 				return inputTokens;
 
 		if (nt.equals("rule"))
-			return rule((String) inputTokens.get(0), (List) inputTokens.get(2));
+			return rule((String) inputTokens.get(0), asList(inputTokens.get(2)));
 
 		if (nt.equals("syntax"))
 			if (inputTokens.size() == 2)
-				return syntax((List) inputTokens.get(0), (List) inputTokens.get(1));
+				return syntax(asList(inputTokens.get(0)), asList(inputTokens.get(1)));
 			else
 				return inputTokens.get(0);
 				
@@ -150,46 +150,53 @@ public class SyntaxBuilderSemantic implements Semantic
 	}
 	
 
+	private static <T> List<T> asList(Object parseResult)	{
+		@SuppressWarnings("unchecked")	// parse results are Objects, the rules above decide which of them are Lists and of what
+		List<T> list = (List<T>) parseResult;
+		return list;
+	}
+
 	private ArtificialRule sequnitInParenthesis(Object unionseq)	{
-		return new ArtificialRule((List)unionseq, "OR");
+		List<List<Object>> sentences = asList(unionseq);
+		return new ArtificialRule(sentences, "OR");
 	}
 
 	private ArtificialRule quantifiedsequnit(Object sequnit, Object quantifier)	{
 		return new ArtificialRule(sequnit, (String)quantifier);
 	}
 
-	private List append(List list, Object element)	{
+	private List<Object> append(List<Object> list, Object element)	{
 		list.add(element);
 		return list;
 	}
 
-	private List appendAll(List list, List elements)	{
+	private List<Object> appendAll(List<Object> list, List<Object> elements)	{
 		for (int i = 0; i < elements.size(); i++)
 			list.add(elements.get(i));
 		return list;
 	}
 
-	private List insertAtStart(Object intersectionStart, List intersectionList)	{
+	private List<Object> insertAtStart(Object intersectionStart, List<Object> intersectionList)	{
 		intersectionList.add(0, intersectionStart);
 		return intersectionList;
 	}
 	
-	private List rule(String identifier, List unionseq)	{
+	private List<List<Object>> rule(String identifier, List<List<Object>> unionseq)	{
 		if (initialNonterminals != null && initialNonterminals.indexOf(identifier) < 0)
 			initialNonterminals.add(identifier);
 
 		for (int i = 0; i < unionseq.size(); i++)	{
-			List deep = (List) unionseq.get(i);
-			List flat = ArtificialRule.flattenLists(deep, new ArrayList());
+			List<Object> deep = unionseq.get(i);
+			List<Object> flat = ArtificialRule.flattenLists(deep, new ArrayList<>());
 			flat.add(0, identifier);
 			unionseq.set(i, flat);
 		}
 		return unionseq;
 	}
 
-	private List syntax(List syntax, List rule)	{
+	private List<List<Object>> syntax(List<List<Object>> syntax, List<List<Object>> rule)	{
 		for (int i = 0; i < rule.size(); i++)
-			syntax.add((List) rule.get(i));
+			syntax.add(rule.get(i));
 		return syntax;
 	}
 

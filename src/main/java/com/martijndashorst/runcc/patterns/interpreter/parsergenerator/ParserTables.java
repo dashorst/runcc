@@ -63,7 +63,7 @@ public interface ParserTables {
 	/**
 	 * Returns the List of treminals, without EPSILON.
 	 */
-	public List getTerminals();
+	public List<String> getTerminals();
 
 	/**
 	 * Returns the input syntax.
@@ -79,6 +79,6 @@ public interface ParserTables {
 	 * The keySet of returned Map contains all expected terminals for the
 	 * current state. These can be used as Lexer hints.
 	 */
-	public Map getExpected(Integer state);
+	public Map<String, Integer> getExpected(Integer state);
 
 }

@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -81,8 +80,7 @@ public class LexerImpl implements Lexer, StrategyFactoryMethod, Serializable {
 
 		// propagate this LexerImpl as StrategyFactoryMethod to
 		// ConsumerAlternatives
-		for (Iterator it = charConsumers.entrySet().iterator(); it.hasNext();) {
-			Consumer c = (Consumer) ((Map.Entry) it.next()).getValue();
+		for (Consumer c : charConsumers.values()) {
 			if (c instanceof ConsumerAlternatives) {
 				((ConsumerAlternatives) c).setStrategyFactoryMethod(this);
 			}
@@ -138,7 +136,7 @@ public class LexerImpl implements Lexer, StrategyFactoryMethod, Serializable {
 	@Override
 	public void setTerminals(List<String> terminals) {
 		for (int i = 0; i < terminals.size(); i++) {
-			String symbol = (String) terminals.get(i);
+			String symbol = terminals.get(i);
 
 			// check if it is a terminal as this is a public call
 			if (symbol.length() <= 2 || Token.isTerminal(symbol) == false)
@@ -158,7 +156,7 @@ public class LexerImpl implements Lexer, StrategyFactoryMethod, Serializable {
 																// terminal
 																// covered by a
 																// Consumer
-					Consumer cc = (Consumer) charConsumers.get(text);
+					Consumer cc = charConsumers.get(text);
 					if (cc == null)
 						throw new IllegalArgumentException(
 								"Lexer token is not among character consumers: "
@@ -215,12 +213,13 @@ public class LexerImpl implements Lexer, StrategyFactoryMethod, Serializable {
 	 *         with null symbol for error.
 	 */
 	@Override
-	public Token getNextToken(Map expectedTokenSymbols) throws IOException {
+	public Token getNextToken(Map<String, ?> expectedTokenSymbols)
+			throws IOException {
 		return getNextToken(null, expectedTokenSymbols);
 	}
 
 	private Token getNextToken(LexerSemantic lexerSemantic,
-			Map expectedTokenSymbols) throws IOException {
+			Map<String, ?> expectedTokenSymbols) throws IOException {
 		if (input == null)
 			throw new IllegalStateException(
 					"Lexer has no input, call setInput(...).");
@@ -264,8 +263,8 @@ public class LexerImpl implements Lexer, StrategyFactoryMethod, Serializable {
 	}
 
 	// strategic scan of next item
-	private Strategy.Item getNextLexerItem(Map expectedTokenSymbols,
-			int lookahead) throws IOException {
+	private Strategy.Item getNextLexerItem(
+			Map<String, ?> expectedTokenSymbols, int lookahead) throws IOException {
 		if (strategy == null)
 			throw new IllegalStateException(
 					"Lexer has no terminals, call setTerminals(syntaxSeparation.getTokenSymbols()).");

@@ -5,6 +5,7 @@ import java.io.File;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Lexer;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Parser;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParserTables;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.parsertables.AbstractParserTables;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Syntax;
 
 /**
@@ -91,7 +92,8 @@ public class SerializedParser extends SerializedObject {
 	 *            Lists, String [][] or Syntax.
 	 * @return Parser, built from scratch or loaded from filesystem.
 	 */
-	public Parser get(Class parserType, Object syntaxInput) throws Exception {
+	public Parser get(Class<? extends AbstractParserTables> parserType,
+			Object syntaxInput) throws Exception {
 		return get(parserType, syntaxInput, null);
 	}
 
@@ -109,8 +111,8 @@ public class SerializedParser extends SerializedObject {
 	 *            basename for serialization, can be null
 	 * @return Parser, built from scratch or loaded from filesystem.
 	 */
-	public Parser get(Class parserType, Object syntaxInput, String baseName)
-			throws Exception {
+	public Parser get(Class<? extends AbstractParserTables> parserType,
+			Object syntaxInput, String baseName) throws Exception {
 		com.martijndashorst.runcc.util.TimeStopper ts = new com.martijndashorst.runcc.util.TimeStopper();
 
 		Parser parser = PRODUCTION ? (Parser) read(ensureFileName(syntaxInput,

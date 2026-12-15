@@ -5,6 +5,7 @@ import java.lang.reflect.Method;
 import java.util.List;
 
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Semantic;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Token;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Rule;
 
 /**
@@ -43,7 +44,7 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Rul
  */
 
 public abstract class ReflectSemantic implements Semantic {
-	private List ranges;
+	private List<Token.Range> ranges;
 
 	/**
 	 * Tries to find a method with same name as left side of rule and number of
@@ -58,12 +59,13 @@ public abstract class ReflectSemantic implements Semantic {
 	 * @return object to push on parser value-stack.
 	 */
 	@Override
-	public Object doSemantic(Rule rule, List inputTokens, List ranges) {
+	public Object doSemantic(Rule rule, List<Object> inputTokens,
+			List<Token.Range> ranges) {
 		this.ranges = ranges;
 
 		String nonterminal = rule.getNonterminal();
 
-		Class[] types = new Class[inputTokens.size()];
+		Class<?>[] types = new Class<?>[inputTokens.size()];
 		for (int i = 0; i < types.length; i++)
 			types[i] = Object.class;
 
@@ -105,7 +107,8 @@ public abstract class ReflectSemantic implements Semantic {
 	 *         the passed rule is left recursive, else the unmodified
 	 *         inputTokens list.
 	 */
-	protected Object fallback(Rule rule, List inputTokens, List ranges) {
+	protected Object fallback(Rule rule, List<Object> inputTokens,
+			List<Token.Range> ranges) {
 		if (inputTokens.size() == 1) // push the one object on parser value
 										// stack
 			return inputTokens.get(0);
@@ -114,7 +117,10 @@ public abstract class ReflectSemantic implements Semantic {
 		// (List)
 		if (inputTokens.size() >= 2 && inputTokens.get(0) instanceof List
 				&& rule.getNonterminal().equals(rule.getRightSymbol(0))) {
-			List list = (List) inputTokens.get(0);
+			// parse results are Objects, and the list of a left recursive rule
+			// takes values of any type
+			@SuppressWarnings("unchecked")
+			List<Object> list = (List<Object>) inputTokens.get(0);
 			for (int i = 1; i < inputTokens.size(); i++)
 				list.add(inputTokens.get(i));
 
@@ -125,7 +131,7 @@ public abstract class ReflectSemantic implements Semantic {
 	}
 
 	/** Returns the current Token.Range list of all input tokens. */
-	protected List getRanges() {
+	protected List<Token.Range> getRanges() {
 		return ranges;
 	}
 

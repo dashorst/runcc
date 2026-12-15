@@ -35,7 +35,7 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Syn
  */
 
 public class SemanticSkeletonGenerator {
-	private static Hashtable keyWords;
+	private static Hashtable<String, String> keyWords;
 	private BufferedWriter bw;
 
 	/**
@@ -74,7 +74,7 @@ public class SemanticSkeletonGenerator {
 		writeLine("public class " + className + " extends ReflectSemantic");
 		writeLine("{");
 
-		Map methods = new Hashtable();
+		Map<String, String> methods = new Hashtable<>();
 
 		// output default method bodies
 		for (int i = 0; i < syntax.size(); i++) {
@@ -105,7 +105,7 @@ public class SemanticSkeletonGenerator {
 															// found by
 															// reflection
 
-			List args = new ArrayList(countArgs);
+			List<String> args = new ArrayList<>(countArgs);
 
 			for (int j = 0; j < rule.rightSize(); j++) {
 				String s = rule.getRightSymbol(j);
@@ -159,8 +159,8 @@ public class SemanticSkeletonGenerator {
 
 	// Make a compileable parameter name from syntax symbol.
 	// Returns words for standard symbols.
-	private String getValidParamName(String symbol, List argsUntilNow,
-			int position) {
+	private String getValidParamName(String symbol,
+			List<String> argsUntilNow, int position) {
 		String s = SymbolToName.makeIdentifier(symbol, true);
 
 		if (argsUntilNow.indexOf(s) >= 0)
@@ -174,7 +174,7 @@ public class SemanticSkeletonGenerator {
 	// Check against Java key words.
 	private void checkMethodNameAgainstKeywords(String method) {
 		if (keyWords == null) {
-			keyWords = new Hashtable();
+			keyWords = new Hashtable<>();
 			keyWords.put("boolean", "");
 			keyWords.put("byte", "");
 			keyWords.put("short", "");

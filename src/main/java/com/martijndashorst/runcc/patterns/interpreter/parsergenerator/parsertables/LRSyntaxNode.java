@@ -54,7 +54,7 @@ class LRSyntaxNode extends SLRSyntaxNode {
 	/** When start node (ruleIndex == 0), add EPSILON lookahead. */
 	protected void addStartLookahead(LRRuleStateItem item, int ruleIndex) {
 		if (ruleIndex == 0) {
-			List list = new ArrayList();
+			List<String> list = new ArrayList<>();
 			list.add(Token.EPSILON);
 			item.addLookahead(list.iterator());
 		}
@@ -66,12 +66,12 @@ class LRSyntaxNode extends SLRSyntaxNode {
 	 */
 	@Override
 	protected void addRulesDerivingPendingNonTerminal(RuleStateItem itm,
-			String nonterm, Syntax syntax, List newItems) {
+			String nonterm, Syntax syntax, List<RuleStateItem> newItems) {
 		// make the closure for one item:
 		// if pointer before a nonterminal, add all rules that derive it
 
 		LRRuleStateItem item = (LRRuleStateItem) itm;
-		List lookahead = null;
+		List<String> lookahead = null;
 
 		for (int i = 0; i < syntax.size(); i++) {
 			Rule rule = syntax.getRule(i);
@@ -82,7 +82,7 @@ class LRSyntaxNode extends SLRSyntaxNode {
 
 				if (lookahead == null) // calculate lookahead, all new items get
 										// the same lookahead
-					item.calculateLookahead(lookahead = new ArrayList(),
+					item.calculateLookahead(lookahead = new ArrayList<>(),
 							nullable, firstSets);
 
 				rsi.addLookahead(lookahead.iterator()); // merge lookaheads
@@ -101,7 +101,8 @@ class LRSyntaxNode extends SLRSyntaxNode {
 	 * for a nonterminal. For LR and LALR this returns null.
 	 */
 	@Override
-	protected List getNontermShiftSymbols(FirstSets firstSets, String nonterm) {
+	protected List<String> getNontermShiftSymbols(FirstSets firstSets,
+			String nonterm) {
 		return null;
 	}
 
@@ -110,7 +111,7 @@ class LRSyntaxNode extends SLRSyntaxNode {
 	 * For LR and LALR this returns the lookahead of the passed item.
 	 */
 	@Override
-	protected Iterator getReduceSymbols(FollowSets followSets,
+	protected Iterator<String> getReduceSymbols(FollowSets followSets,
 			RuleStateItem item) {
 		return ((LRRuleStateItem) item).lookahead.keySet().iterator();
 	}
@@ -120,7 +121,7 @@ class LRSyntaxNode extends SLRSyntaxNode {
 	 * calculation and adoption of lookaheads functionality to super class.
 	 */
 	protected class LRRuleStateItem extends RuleStateItem {
-		Hashtable lookahead = new Hashtable();
+		Hashtable<String, String> lookahead = new Hashtable<>();
 
 		public LRRuleStateItem(int ruleIndex, Rule rule) {
 			super(ruleIndex, rule);
@@ -129,7 +130,12 @@ class LRSyntaxNode extends SLRSyntaxNode {
 		/** Internal clone constructor, lookahead gets copied by cloning. */
 		protected LRRuleStateItem(RuleStateItem orig) {
 			super(orig);
-			lookahead = (Hashtable) ((LRRuleStateItem) orig).lookahead.clone();
+			// clone() returns Object, and a copy constructor would not keep
+			// the iteration order that the generated tables depend on
+			@SuppressWarnings("unchecked")
+			Hashtable<String, String> copy = (Hashtable<String, String>) ((LRRuleStateItem) orig).lookahead
+					.clone();
+			lookahead = copy;
 		}
 
 		/** Factory-method to create LRRuleStateItem. */
@@ -143,12 +149,12 @@ class LRSyntaxNode extends SLRSyntaxNode {
 		 * 
 		 * @return true when change occured (needed in LALR).
 		 */
-		boolean addLookahead(Iterator propagation) {
+		boolean addLookahead(Iterator<String> propagation) {
 			// merge lookaheads
 			boolean ret = false; // assume no changes
 
 			while (propagation.hasNext()) {
-				Object la = propagation.next();
+				String la = propagation.next();
 
 				if (lookahead.get(la) == null) {
 					lookahead.put(la, la);
@@ -170,7 +176,7 @@ class LRSyntaxNode extends SLRSyntaxNode {
 		 *         nullable. In LALR the originator item then propagates its
 		 *         lookaheads to this one.
 		 */
-		boolean calculateLookahead(List newLookahead, Nullable nullable,
+		boolean calculateLookahead(List<String> newLookahead, Nullable nullable,
 				FirstSets firstSets) {
 			// consider all nullable symbols after the one past the dot
 			// and add their first symbols to lookahead set.
@@ -189,10 +195,10 @@ class LRSyntaxNode extends SLRSyntaxNode {
 					newLookahead.add(symbol);
 					return false; // originator lookahead not visible
 				} else {
-					List firstSet = (List) firstSets.get(symbol);
+					List<String> firstSet = firstSets.get(symbol);
 
 					for (int j = 0; j < firstSet.size(); j++) {
-						String la = (String) firstSet.get(j);
+						String la = firstSet.get(j);
 						newLookahead.add(la);
 					}
 
@@ -203,7 +209,7 @@ class LRSyntaxNode extends SLRSyntaxNode {
 
 			// if we get here everything was nullable, add all lookaheads of
 			// this item
-			for (Enumeration e = lookahead.keys(); e.hasMoreElements();)
+			for (Enumeration<String> e = lookahead.keys(); e.hasMoreElements();)
 				newLookahead.add(e.nextElement());
 
 			return true; // originator lookahead is visible
@@ -230,7 +236,7 @@ class LRSyntaxNode extends SLRSyntaxNode {
 		public int hashCode() {
 			if (hashCache == null) {
 				int result = 0;
-				for (Enumeration e = lookahead.keys(); e.hasMoreElements();)
+				for (Enumeration<String> e = lookahead.keys(); e.hasMoreElements();)
 					result ^= e.nextElement().hashCode();
 				hashCache = Integer.valueOf(ruleIndex * 13 + pointerPosition
 						+ result);
@@ -252,10 +258,10 @@ class LRSyntaxNode extends SLRSyntaxNode {
 		}
 
 		// output of hashtable keys, separated by ", ".
-		private String hashToStr(Hashtable l) {
+		private String hashToStr(Hashtable<String, String> l) {
 			StringBuffer sb = new StringBuffer("[");
-			for (Enumeration e = l.keys(); e.hasMoreElements();) {
-				String s = (String) e.nextElement();
+			for (Enumeration<String> e = l.keys(); e.hasMoreElements();) {
+				String s = e.nextElement();
 				sb.append(s);
 				if (e.hasMoreElements())
 					sb.append(", ");

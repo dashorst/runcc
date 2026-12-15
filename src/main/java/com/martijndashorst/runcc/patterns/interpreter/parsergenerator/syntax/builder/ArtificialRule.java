@@ -39,29 +39,29 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.util.Symbo
 
 class ArtificialRule
 {
-	private List rules;
+	private List<List<Object>> rules;
 	private String nonterminal;
 	
 	/**
 		Creates an artificial rule from an expression within parenthesis.
-		Argument sentencesInParenthesis holds a List of arbitrary deep Lists
+		Argument sentencesInParenthesis holds Lists of arbitrary deep Lists
 		that contain String or ArtificialRule at end.
 		The method getRules() will return as much rules as are contained on any
 		level in sentencesInParenthesis.
 	*/
-	public ArtificialRule(List sentencesInParenthesis, String catSym)	{	// make "(b c)" to rule "_b_c_ ::= b c"
+	public ArtificialRule(List<List<Object>> sentencesInParenthesis, String catSym)	{	// make "(b c)" to rule "_b_c_ ::= b c"
 		StringBuffer sb = new StringBuffer();
 		parenthesisContentsToString(sentencesInParenthesis, sb, catSym);
 		nonterminal = ensureUnderscore(sb.toString());
 		rules = createRule(nonterminal, sentencesInParenthesis);
 	}
 	
-	private void parenthesisContentsToString(List sentences, StringBuffer sb, String catSym)	{
+	private void parenthesisContentsToString(List<?> sentences, StringBuffer sb, String catSym)	{
 		for (int i = 0; i < sentences.size(); i++)	{
 			Object o = sentences.get(i);
 			
 			if (o instanceof List)	{
-				parenthesisContentsToString((List)o, sb, "");	// catenize symbol only on first level
+				parenthesisContentsToString((List<?>)o, sb, "");	// catenize symbol only on first level
 			}
 			else	{
 				if (o instanceof String)
@@ -86,17 +86,17 @@ class ArtificialRule
 		String listNonterm = null;	// needed for * and +
 		
 		if (quantifier.equals("+") || quantifier.equals("*"))	{
-			List sentences = new ArrayList();
+			List<List<Object>> sentences = new ArrayList<>();
 
 			listNonterm = ensureUnderscore(nonterminal)+"_LIST";
 			
 			// for now leave out the left side nonterminal of list
-			List sentence = new ArrayList();	// mandatory tokenlist expands to
+			List<Object> sentence = new ArrayList<>();	// mandatory tokenlist expands to
 			sentence.add(listNonterm);	// the list and 
 			sentence.add(token.toString());	// the token
 			sentences.add(sentence);
 
-			sentence = new ArrayList();
+			sentence = new ArrayList<>();
 			sentence.add(token.toString());	// or the token alone
 			sentences.add(sentence);
 			
@@ -107,19 +107,19 @@ class ArtificialRule
 		}
 
 		if (quantifier.equals("*") || quantifier.equals("?"))	{
-			List sentences = new ArrayList();
+			List<List<Object>> sentences = new ArrayList<>();
 
 			nonterminal = ensureUnderscore(nonterminal)+(quantifier.equals("*") ? "_OPTLIST" : "_OPT");
 
 			String nonterm = quantifier.equals("*") ? listNonterm : token.toString();
 			
-			List sentence = new ArrayList();	// optional tokenlist expands to
+			List<Object> sentence = new ArrayList<>();	// optional tokenlist expands to
 			sentence.add(nonterm);	// the mandatory list when *, the token when ?
 			sentences.add(sentence);
 
-			sentences.add(new ArrayList());	// or nothing
+			sentences.add(new ArrayList<>());	// or nothing
 				
-			List mandatoryList = quantifier.equals("*") ? rules : null;
+			List<List<Object>> mandatoryList = quantifier.equals("*") ? rules : null;
 
 			rules = createRule(nonterminal, sentences);
 
@@ -138,10 +138,10 @@ class ArtificialRule
 		return nonterminal;
 	}
 	
-	private List createRule(String nonterminal, List sentences)	{
+	private List<List<Object>> createRule(String nonterminal, List<List<Object>> sentences)	{
 		for (int i = 0; i < sentences.size(); i++)	{
-			List deep = (List) sentences.get(i);
-			List flat = flattenLists(deep, new ArrayList());
+			List<Object> deep = sentences.get(i);
+			List<Object> flat = flattenLists(deep, new ArrayList<>());
 			flat.add(0, nonterminal);
 			sentences.set(i, flat);
 		}
@@ -156,12 +156,12 @@ class ArtificialRule
 		@param result List containing only Lists, retrieved from the "tree" container.
 		@return the result flattened List (identical with passed "flat" List).
 	*/
-	public static List flattenLists(List deep, List flat)	{
+	public static List<Object> flattenLists(List<?> deep, List<Object> flat)	{
 		for (int i = 0; i < deep.size(); i++)	{
 			Object o = deep.get(i);
 			
 			if (o instanceof List)
-				flattenLists((List)o, flat);
+				flattenLists((List<?>)o, flat);
 			else
 				flat.add(o);
 		}
@@ -181,7 +181,7 @@ class ArtificialRule
 	/**
 		Returns all real rules of this artificial rule.
 	*/
-	public List getRules()	{
+	public List<List<Object>> getRules()	{
 		return rules;
 	}
 
@@ -192,9 +192,9 @@ class ArtificialRule
 		@param rules List of rules to resolve, containing ArtificialRules on the right side.
 		@param resultSyntax List of rules that will not contain ArtificialRules. Will not be cleared when passed!
 	*/
-	public static void resolveArtificialRules(List rules, List resultSyntax)	{
+	public static void resolveArtificialRules(List<List<Object>> rules, List<List<Object>> resultSyntax)	{
 		for (int j = 0; j < rules.size(); j++)	{
-			List rule = (List) rules.get(j);
+			List<Object> rule = rules.get(j);
 
 			resultSyntax.add(rule);	// add it
 			
@@ -213,9 +213,9 @@ class ArtificialRule
 
 
 	public static void main(String [] args)	{
-		List ruleA = new ArrayList();
-		List ruleB = new ArrayList();
-		List parenthesisRule = new ArrayList();
+		List<Object> ruleA = new ArrayList<>();
+		List<Object> ruleB = new ArrayList<>();
+		List<List<Object>> parenthesisRule = new ArrayList<>();
 		ruleA.add("a1"); ruleA.add("a2");
 		ruleB.add("b1");
 		parenthesisRule.add(ruleA); parenthesisRule.add(ruleB);

@@ -46,7 +46,7 @@ public class SyntaxChecker {
 						+ syntax.size());
 
 		// Find start rule(s)
-		List topLevelRules = syntax.findStartRules();
+		List<Rule> topLevelRules = syntax.findStartRules();
 		if (topLevelRules.size() > 1) {
 			System.out.println("WARNING: More than one toplevel rules:");
 			for (int i = 0; i < topLevelRules.size(); i++)
@@ -61,12 +61,12 @@ public class SyntaxChecker {
 		}
 
 		// check for unresolved nonterminals
-		Set unresolved = syntax.getUnresolvedNonterminals();
+		Set<String> unresolved = syntax.getUnresolvedNonterminals();
 		if (unresolved.size() > 0) {
 			System.out.println("Found " + unresolved.size()
 					+ " unresolved nonterminals:");
 			diagnosis = false;
-			for (Iterator it = unresolved.iterator(); it.hasNext();)
+			for (Iterator<String> it = unresolved.iterator(); it.hasNext();)
 				System.out.println("	" + it.next());
 		} else {
 			System.out.println("Found no unresolved nonterminals.");
