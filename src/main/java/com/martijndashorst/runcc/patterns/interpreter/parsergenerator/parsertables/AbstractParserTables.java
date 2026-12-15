@@ -392,7 +392,7 @@ public abstract class AbstractParserTables implements ParserTables,
 				for (Iterator it = g.keySet().iterator(); it.hasNext();) {
 					String key = (String) it.next();
 					Object value = g.get(key);
-					fwrite("		g.put(\"" + sub(key) + "\", new Integer(" + value
+					fwrite("		g.put(\"" + sub(key) + "\", Integer.valueOf(" + value
 							+ "));\n");
 				}
 				fwrite("	}\n");
@@ -424,7 +424,7 @@ public abstract class AbstractParserTables implements ParserTables,
 				for (Iterator it = p.keySet().iterator(); it.hasNext();) {
 					String key = (String) it.next();
 					Object value = p.get(key);
-					fwrite("		p.put(\"" + sub(key) + "\", new Integer(" + value
+					fwrite("		p.put(\"" + sub(key) + "\", Integer.valueOf(" + value
 							+ "));\n");
 				}
 				fwrite("	}\n");

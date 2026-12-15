@@ -30,9 +30,9 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Rul
  * 	int e = ((Integer) expression).intValue();
  * 	int t = ((Integer) term).intValue();
  * 	if (operator.equals(&quot;+&quot;))
- * 		return new Integer(e + t);
+ * 		return Integer.valueOf(e + t);
  * 	else if (operator.equals(&quot;-&quot;))
- * 		return new Integer(e - t);
+ * 		return Integer.valueOf(e - t);
  * 	else
  * 		throw new IllegalArgumentException(&quot;Unknown operator: &quot; + operator);
  * }

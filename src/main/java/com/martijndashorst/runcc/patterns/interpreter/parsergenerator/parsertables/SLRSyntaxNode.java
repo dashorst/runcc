@@ -133,7 +133,7 @@ class SLRSyntaxNode {
 				// if not in list, add it, compute closure
 				if (index < 0) {
 					index = syntaxNodes.size();
-					kernels.put(node, new Integer(index));
+					kernels.put(node, Integer.valueOf(index));
 					syntaxNodes.add(node);
 					node.closure(syntax);
 				}
@@ -255,7 +255,7 @@ class SLRSyntaxNode {
 
 			if (symbol != null) { // if pointer not at end of rule
 				// System.err.println("Regel-Zustand:	"+item);
-				setTableLine("GOTO", state, h, item, new Integer(
+				setTableLine("GOTO", state, h, item, Integer.valueOf(
 						item.followNodeIndex), symbol);
 			}
 		}
@@ -312,7 +312,7 @@ class SLRSyntaxNode {
 								terminal);
 					else
 						// ruleIndex > 0 means REDUCE
-						setParseTableLine(state, h, item, new Integer(
+						setParseTableLine(state, h, item, Integer.valueOf(
 								item.ruleIndex), terminal);
 				}
 			}
@@ -438,7 +438,7 @@ class SLRSyntaxNode {
 			int result = 0;
 			for (Enumeration e = entries.elements(); e.hasMoreElements();)
 				result ^= e.nextElement().hashCode();
-			hashCache = new Integer(result);
+			hashCache = Integer.valueOf(result);
 		}
 		return hashCache.intValue();
 	}
@@ -560,7 +560,7 @@ class SLRSyntaxNode {
 		@Override
 		public int hashCode() {
 			if (hashCache == null)
-				hashCache = new Integer(ruleIndex * 13 + pointerPosition);
+				hashCache = Integer.valueOf(ruleIndex * 13 + pointerPosition);
 			return hashCache.intValue();
 		}
 

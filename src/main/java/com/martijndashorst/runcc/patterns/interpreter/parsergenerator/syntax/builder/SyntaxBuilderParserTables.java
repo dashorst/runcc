@@ -169,139 +169,139 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 	private void loadGoto_0()	{
 		Hashtable g = new Hashtable(3, 1);
 		gotoTable.add(g);
-		g.put("syntax", new Integer(3));
-		g.put("`identifier`", new Integer(1));
-		g.put("rule", new Integer(2));
+		g.put("syntax", Integer.valueOf(3));
+		g.put("`identifier`", Integer.valueOf(1));
+		g.put("rule", Integer.valueOf(2));
 	}
 	private void loadGoto_1()	{
 		Hashtable g = new Hashtable(1, 1);
 		gotoTable.add(g);
-		g.put("\"::=\"", new Integer(4));
+		g.put("\"::=\"", Integer.valueOf(4));
 	}
 	private void loadGoto_3()	{
 		Hashtable g = new Hashtable(2, 1);
 		gotoTable.add(g);
-		g.put("`identifier`", new Integer(1));
-		g.put("rule", new Integer(5));
+		g.put("`identifier`", Integer.valueOf(1));
+		g.put("rule", Integer.valueOf(5));
 	}
 	private void loadGoto_4()	{
 		Hashtable g = new Hashtable(14, 1);
 		gotoTable.add(g);
-		g.put("`identifier`", new Integer(16));
-		g.put("'('", new Integer(15));
-		g.put("`ruleref`", new Integer(11));
-		g.put("intersectionunit", new Integer(18));
-		g.put("sequence_opt", new Integer(12));
-		g.put("unionseq", new Integer(6));
-		g.put("sequence", new Integer(9));
-		g.put("intersection", new Integer(8));
-		g.put("intersectionstartunit", new Integer(13));
-		g.put("`stringdef`", new Integer(17));
-		g.put("`bnf_chardef`", new Integer(7));
-		g.put("sequnit", new Integer(10));
-		g.put("set", new Integer(19));
-		g.put("quantifiedsequnit", new Integer(14));
+		g.put("`identifier`", Integer.valueOf(16));
+		g.put("'('", Integer.valueOf(15));
+		g.put("`ruleref`", Integer.valueOf(11));
+		g.put("intersectionunit", Integer.valueOf(18));
+		g.put("sequence_opt", Integer.valueOf(12));
+		g.put("unionseq", Integer.valueOf(6));
+		g.put("sequence", Integer.valueOf(9));
+		g.put("intersection", Integer.valueOf(8));
+		g.put("intersectionstartunit", Integer.valueOf(13));
+		g.put("`stringdef`", Integer.valueOf(17));
+		g.put("`bnf_chardef`", Integer.valueOf(7));
+		g.put("sequnit", Integer.valueOf(10));
+		g.put("set", Integer.valueOf(19));
+		g.put("quantifiedsequnit", Integer.valueOf(14));
 	}
 	private void loadGoto_6()	{
 		Hashtable g = new Hashtable(2, 1);
 		gotoTable.add(g);
-		g.put("';'", new Integer(20));
-		g.put("'|'", new Integer(21));
+		g.put("';'", Integer.valueOf(20));
+		g.put("'|'", Integer.valueOf(21));
 	}
 	private void loadGoto_7()	{
 		Hashtable g = new Hashtable(1, 1);
 		gotoTable.add(g);
-		g.put("\"..\"", new Integer(22));
+		g.put("\"..\"", Integer.valueOf(22));
 	}
 	private void loadGoto_9()	{
 		Hashtable g = new Hashtable(11, 1);
 		gotoTable.add(g);
-		g.put("quantifiedsequnit", new Integer(23));
-		g.put("'('", new Integer(15));
-		g.put("`stringdef`", new Integer(17));
-		g.put("`ruleref`", new Integer(11));
-		g.put("intersectionstartunit", new Integer(13));
-		g.put("`identifier`", new Integer(16));
-		g.put("intersection", new Integer(8));
-		g.put("`bnf_chardef`", new Integer(7));
-		g.put("intersectionunit", new Integer(18));
-		g.put("sequnit", new Integer(10));
-		g.put("set", new Integer(19));
+		g.put("quantifiedsequnit", Integer.valueOf(23));
+		g.put("'('", Integer.valueOf(15));
+		g.put("`stringdef`", Integer.valueOf(17));
+		g.put("`ruleref`", Integer.valueOf(11));
+		g.put("intersectionstartunit", Integer.valueOf(13));
+		g.put("`identifier`", Integer.valueOf(16));
+		g.put("intersection", Integer.valueOf(8));
+		g.put("`bnf_chardef`", Integer.valueOf(7));
+		g.put("intersectionunit", Integer.valueOf(18));
+		g.put("sequnit", Integer.valueOf(10));
+		g.put("set", Integer.valueOf(19));
 	}
 	private void loadGoto_10()	{
 		Hashtable g = new Hashtable(1, 1);
 		gotoTable.add(g);
-		g.put("`quantifier`", new Integer(24));
+		g.put("`quantifier`", Integer.valueOf(24));
 	}
 	private void loadGoto_13()	{
 		Hashtable g = new Hashtable(3, 1);
 		gotoTable.add(g);
-		g.put("intersectionsubtract", new Integer(27));
-		g.put("intersectionsubtracts", new Integer(25));
-		g.put("'-'", new Integer(26));
+		g.put("intersectionsubtract", Integer.valueOf(27));
+		g.put("intersectionsubtracts", Integer.valueOf(25));
+		g.put("'-'", Integer.valueOf(26));
 	}
 	private void loadGoto_15()	{
 		Hashtable g = new Hashtable(14, 1);
 		gotoTable.add(g);
-		g.put("`identifier`", new Integer(16));
-		g.put("'('", new Integer(15));
-		g.put("`ruleref`", new Integer(11));
-		g.put("intersectionunit", new Integer(18));
-		g.put("sequence_opt", new Integer(12));
-		g.put("unionseq", new Integer(28));
-		g.put("sequence", new Integer(9));
-		g.put("intersection", new Integer(8));
-		g.put("intersectionstartunit", new Integer(13));
-		g.put("`stringdef`", new Integer(17));
-		g.put("`bnf_chardef`", new Integer(7));
-		g.put("sequnit", new Integer(10));
-		g.put("set", new Integer(19));
-		g.put("quantifiedsequnit", new Integer(14));
+		g.put("`identifier`", Integer.valueOf(16));
+		g.put("'('", Integer.valueOf(15));
+		g.put("`ruleref`", Integer.valueOf(11));
+		g.put("intersectionunit", Integer.valueOf(18));
+		g.put("sequence_opt", Integer.valueOf(12));
+		g.put("unionseq", Integer.valueOf(28));
+		g.put("sequence", Integer.valueOf(9));
+		g.put("intersection", Integer.valueOf(8));
+		g.put("intersectionstartunit", Integer.valueOf(13));
+		g.put("`stringdef`", Integer.valueOf(17));
+		g.put("`bnf_chardef`", Integer.valueOf(7));
+		g.put("sequnit", Integer.valueOf(10));
+		g.put("set", Integer.valueOf(19));
+		g.put("quantifiedsequnit", Integer.valueOf(14));
 	}
 	private void loadGoto_21()	{
 		Hashtable g = new Hashtable(13, 1);
 		gotoTable.add(g);
-		g.put("intersection", new Integer(8));
-		g.put("intersectionunit", new Integer(18));
-		g.put("quantifiedsequnit", new Integer(14));
-		g.put("sequnit", new Integer(10));
-		g.put("'('", new Integer(15));
-		g.put("intersectionstartunit", new Integer(13));
-		g.put("`bnf_chardef`", new Integer(7));
-		g.put("set", new Integer(19));
-		g.put("sequence_opt", new Integer(29));
-		g.put("`stringdef`", new Integer(17));
-		g.put("`identifier`", new Integer(16));
-		g.put("sequence", new Integer(9));
-		g.put("`ruleref`", new Integer(11));
+		g.put("intersection", Integer.valueOf(8));
+		g.put("intersectionunit", Integer.valueOf(18));
+		g.put("quantifiedsequnit", Integer.valueOf(14));
+		g.put("sequnit", Integer.valueOf(10));
+		g.put("'('", Integer.valueOf(15));
+		g.put("intersectionstartunit", Integer.valueOf(13));
+		g.put("`bnf_chardef`", Integer.valueOf(7));
+		g.put("set", Integer.valueOf(19));
+		g.put("sequence_opt", Integer.valueOf(29));
+		g.put("`stringdef`", Integer.valueOf(17));
+		g.put("`identifier`", Integer.valueOf(16));
+		g.put("sequence", Integer.valueOf(9));
+		g.put("`ruleref`", Integer.valueOf(11));
 	}
 	private void loadGoto_22()	{
 		Hashtable g = new Hashtable(1, 1);
 		gotoTable.add(g);
-		g.put("`bnf_chardef`", new Integer(30));
+		g.put("`bnf_chardef`", Integer.valueOf(30));
 	}
 	private void loadGoto_25()	{
 		Hashtable g = new Hashtable(2, 1);
 		gotoTable.add(g);
-		g.put("intersectionsubtract", new Integer(31));
-		g.put("'-'", new Integer(26));
+		g.put("intersectionsubtract", Integer.valueOf(31));
+		g.put("'-'", Integer.valueOf(26));
 	}
 	private void loadGoto_26()	{
 		Hashtable g = new Hashtable(7, 1);
 		gotoTable.add(g);
-		g.put("`identifier`", new Integer(16));
-		g.put("`bnf_chardef`", new Integer(7));
-		g.put("`ruleref`", new Integer(11));
-		g.put("intersectionunit", new Integer(33));
-		g.put("set", new Integer(19));
-		g.put("intersectionstartunit", new Integer(32));
-		g.put("`stringdef`", new Integer(17));
+		g.put("`identifier`", Integer.valueOf(16));
+		g.put("`bnf_chardef`", Integer.valueOf(7));
+		g.put("`ruleref`", Integer.valueOf(11));
+		g.put("intersectionunit", Integer.valueOf(33));
+		g.put("set", Integer.valueOf(19));
+		g.put("intersectionstartunit", Integer.valueOf(32));
+		g.put("`stringdef`", Integer.valueOf(17));
 	}
 	private void loadGoto_28()	{
 		Hashtable g = new Hashtable(2, 1);
 		gotoTable.add(g);
-		g.put("')'", new Integer(34));
-		g.put("'|'", new Integer(21));
+		g.put("')'", Integer.valueOf(34));
+		g.put("'|'", Integer.valueOf(21));
 	}
 	private void loadParseActionTable()	{
 		parseTable = new ArrayList(35);
@@ -345,377 +345,377 @@ public final class SyntaxBuilderParserTables extends AbstractParserTables
 	private void loadParseAction_0()	{
 		Hashtable p = new Hashtable(1, 1);
 		parseTable.add(p);
-		p.put("`identifier`", new Integer(-2));
+		p.put("`identifier`", Integer.valueOf(-2));
 	}
 	private void loadParseAction_1()	{
 		Hashtable p = new Hashtable(1, 1);
 		parseTable.add(p);
-		p.put("\"::=\"", new Integer(-2));
+		p.put("\"::=\"", Integer.valueOf(-2));
 	}
 	private void loadParseAction_2()	{
 		Hashtable p = new Hashtable(2, 1);
 		parseTable.add(p);
-		p.put("`identifier`", new Integer(2));
-		p.put("\"EoI\"", new Integer(2));
+		p.put("`identifier`", Integer.valueOf(2));
+		p.put("\"EoI\"", Integer.valueOf(2));
 	}
 	private void loadParseAction_3()	{
 		Hashtable p = new Hashtable(2, 1);
 		parseTable.add(p);
-		p.put("`identifier`", new Integer(-2));
-		p.put("\"EoI\"", new Integer(0));
+		p.put("`identifier`", Integer.valueOf(-2));
+		p.put("\"EoI\"", Integer.valueOf(0));
 	}
 	private void loadParseAction_4()	{
 		Hashtable p = new Hashtable(7, 1);
 		parseTable.add(p);
-		p.put("'|'", new Integer(22));
-		p.put("'('", new Integer(-2));
-		p.put("';'", new Integer(22));
-		p.put("`bnf_chardef`", new Integer(-2));
-		p.put("`ruleref`", new Integer(-2));
-		p.put("`identifier`", new Integer(-2));
-		p.put("`stringdef`", new Integer(-2));
+		p.put("'|'", Integer.valueOf(22));
+		p.put("'('", Integer.valueOf(-2));
+		p.put("';'", Integer.valueOf(22));
+		p.put("`bnf_chardef`", Integer.valueOf(-2));
+		p.put("`ruleref`", Integer.valueOf(-2));
+		p.put("`identifier`", Integer.valueOf(-2));
+		p.put("`stringdef`", Integer.valueOf(-2));
 	}
 	private void loadParseAction_5()	{
 		Hashtable p = new Hashtable(2, 1);
 		parseTable.add(p);
-		p.put("`identifier`", new Integer(1));
-		p.put("\"EoI\"", new Integer(1));
+		p.put("`identifier`", Integer.valueOf(1));
+		p.put("\"EoI\"", Integer.valueOf(1));
 	}
 	private void loadParseAction_6()	{
 		Hashtable p = new Hashtable(2, 1);
 		parseTable.add(p);
-		p.put("';'", new Integer(-2));
-		p.put("'|'", new Integer(-2));
+		p.put("';'", Integer.valueOf(-2));
+		p.put("'|'", Integer.valueOf(-2));
 	}
 	private void loadParseAction_7()	{
 		Hashtable p = new Hashtable(11, 1);
 		parseTable.add(p);
-		p.put("`identifier`", new Integer(7));
-		p.put("'('", new Integer(7));
-		p.put("`stringdef`", new Integer(7));
-		p.put("`quantifier`", new Integer(7));
-		p.put("`ruleref`", new Integer(7));
-		p.put("'-'", new Integer(7));
-		p.put("')'", new Integer(7));
-		p.put("';'", new Integer(7));
-		p.put("`bnf_chardef`", new Integer(7));
-		p.put("'|'", new Integer(7));
-		p.put("\"..\"", new Integer(-2));
+		p.put("`identifier`", Integer.valueOf(7));
+		p.put("'('", Integer.valueOf(7));
+		p.put("`stringdef`", Integer.valueOf(7));
+		p.put("`quantifier`", Integer.valueOf(7));
+		p.put("`ruleref`", Integer.valueOf(7));
+		p.put("'-'", Integer.valueOf(7));
+		p.put("')'", Integer.valueOf(7));
+		p.put("';'", Integer.valueOf(7));
+		p.put("`bnf_chardef`", Integer.valueOf(7));
+		p.put("'|'", Integer.valueOf(7));
+		p.put("\"..\"", Integer.valueOf(-2));
 	}
 	private void loadParseAction_8()	{
 		Hashtable p = new Hashtable(9, 1);
 		parseTable.add(p);
-		p.put("`ruleref`", new Integer(14));
-		p.put("';'", new Integer(14));
-		p.put("'('", new Integer(14));
-		p.put("'|'", new Integer(14));
-		p.put("`quantifier`", new Integer(14));
-		p.put("')'", new Integer(14));
-		p.put("`identifier`", new Integer(14));
-		p.put("`stringdef`", new Integer(14));
-		p.put("`bnf_chardef`", new Integer(14));
+		p.put("`ruleref`", Integer.valueOf(14));
+		p.put("';'", Integer.valueOf(14));
+		p.put("'('", Integer.valueOf(14));
+		p.put("'|'", Integer.valueOf(14));
+		p.put("`quantifier`", Integer.valueOf(14));
+		p.put("')'", Integer.valueOf(14));
+		p.put("`identifier`", Integer.valueOf(14));
+		p.put("`stringdef`", Integer.valueOf(14));
+		p.put("`bnf_chardef`", Integer.valueOf(14));
 	}
 	private void loadParseAction_9()	{
 		Hashtable p = new Hashtable(8, 1);
 		parseTable.add(p);
-		p.put("`bnf_chardef`", new Integer(-2));
-		p.put("`ruleref`", new Integer(-2));
-		p.put("'|'", new Integer(21));
-		p.put("')'", new Integer(21));
-		p.put("'('", new Integer(-2));
-		p.put("';'", new Integer(21));
-		p.put("`stringdef`", new Integer(-2));
-		p.put("`identifier`", new Integer(-2));
+		p.put("`bnf_chardef`", Integer.valueOf(-2));
+		p.put("`ruleref`", Integer.valueOf(-2));
+		p.put("'|'", Integer.valueOf(21));
+		p.put("')'", Integer.valueOf(21));
+		p.put("'('", Integer.valueOf(-2));
+		p.put("';'", Integer.valueOf(21));
+		p.put("`stringdef`", Integer.valueOf(-2));
+		p.put("`identifier`", Integer.valueOf(-2));
 	}
 	private void loadParseAction_10()	{
 		Hashtable p = new Hashtable(9, 1);
 		parseTable.add(p);
-		p.put("`identifier`", new Integer(18));
-		p.put("'('", new Integer(18));
-		p.put("`stringdef`", new Integer(18));
-		p.put("`quantifier`", new Integer(-2));
-		p.put("`ruleref`", new Integer(18));
-		p.put("')'", new Integer(18));
-		p.put("';'", new Integer(18));
-		p.put("`bnf_chardef`", new Integer(18));
-		p.put("'|'", new Integer(18));
+		p.put("`identifier`", Integer.valueOf(18));
+		p.put("'('", Integer.valueOf(18));
+		p.put("`stringdef`", Integer.valueOf(18));
+		p.put("`quantifier`", Integer.valueOf(-2));
+		p.put("`ruleref`", Integer.valueOf(18));
+		p.put("')'", Integer.valueOf(18));
+		p.put("';'", Integer.valueOf(18));
+		p.put("`bnf_chardef`", Integer.valueOf(18));
+		p.put("'|'", Integer.valueOf(18));
 	}
 	private void loadParseAction_11()	{
 		Hashtable p = new Hashtable(10, 1);
 		parseTable.add(p);
-		p.put("`ruleref`", new Integer(6));
-		p.put("';'", new Integer(6));
-		p.put("'('", new Integer(6));
-		p.put("'|'", new Integer(6));
-		p.put("`quantifier`", new Integer(6));
-		p.put("')'", new Integer(6));
-		p.put("`identifier`", new Integer(6));
-		p.put("`stringdef`", new Integer(6));
-		p.put("'-'", new Integer(6));
-		p.put("`bnf_chardef`", new Integer(6));
+		p.put("`ruleref`", Integer.valueOf(6));
+		p.put("';'", Integer.valueOf(6));
+		p.put("'('", Integer.valueOf(6));
+		p.put("'|'", Integer.valueOf(6));
+		p.put("`quantifier`", Integer.valueOf(6));
+		p.put("')'", Integer.valueOf(6));
+		p.put("`identifier`", Integer.valueOf(6));
+		p.put("`stringdef`", Integer.valueOf(6));
+		p.put("'-'", Integer.valueOf(6));
+		p.put("`bnf_chardef`", Integer.valueOf(6));
 	}
 	private void loadParseAction_12()	{
 		Hashtable p = new Hashtable(3, 1);
 		parseTable.add(p);
-		p.put("')'", new Integer(24));
-		p.put("';'", new Integer(24));
-		p.put("'|'", new Integer(24));
+		p.put("')'", Integer.valueOf(24));
+		p.put("';'", Integer.valueOf(24));
+		p.put("'|'", Integer.valueOf(24));
 	}
 	private void loadParseAction_13()	{
 		Hashtable p = new Hashtable(10, 1);
 		parseTable.add(p);
-		p.put("';'", new Integer(9));
-		p.put("')'", new Integer(9));
-		p.put("`stringdef`", new Integer(9));
-		p.put("`identifier`", new Integer(9));
-		p.put("`bnf_chardef`", new Integer(9));
-		p.put("`quantifier`", new Integer(9));
-		p.put("'-'", new Integer(-2));
-		p.put("`ruleref`", new Integer(9));
-		p.put("'|'", new Integer(9));
-		p.put("'('", new Integer(9));
+		p.put("';'", Integer.valueOf(9));
+		p.put("')'", Integer.valueOf(9));
+		p.put("`stringdef`", Integer.valueOf(9));
+		p.put("`identifier`", Integer.valueOf(9));
+		p.put("`bnf_chardef`", Integer.valueOf(9));
+		p.put("`quantifier`", Integer.valueOf(9));
+		p.put("'-'", Integer.valueOf(-2));
+		p.put("`ruleref`", Integer.valueOf(9));
+		p.put("'|'", Integer.valueOf(9));
+		p.put("'('", Integer.valueOf(9));
 	}
 	private void loadParseAction_14()	{
 		Hashtable p = new Hashtable(8, 1);
 		parseTable.add(p);
-		p.put("';'", new Integer(20));
-		p.put("`ruleref`", new Integer(20));
-		p.put("'|'", new Integer(20));
-		p.put("'('", new Integer(20));
-		p.put("')'", new Integer(20));
-		p.put("`identifier`", new Integer(20));
-		p.put("`bnf_chardef`", new Integer(20));
-		p.put("`stringdef`", new Integer(20));
+		p.put("';'", Integer.valueOf(20));
+		p.put("`ruleref`", Integer.valueOf(20));
+		p.put("'|'", Integer.valueOf(20));
+		p.put("'('", Integer.valueOf(20));
+		p.put("')'", Integer.valueOf(20));
+		p.put("`identifier`", Integer.valueOf(20));
+		p.put("`bnf_chardef`", Integer.valueOf(20));
+		p.put("`stringdef`", Integer.valueOf(20));
 	}
 	private void loadParseAction_15()	{
 		Hashtable p = new Hashtable(7, 1);
 		parseTable.add(p);
-		p.put("')'", new Integer(22));
-		p.put("'|'", new Integer(22));
-		p.put("'('", new Integer(-2));
-		p.put("`bnf_chardef`", new Integer(-2));
-		p.put("`ruleref`", new Integer(-2));
-		p.put("`identifier`", new Integer(-2));
-		p.put("`stringdef`", new Integer(-2));
+		p.put("')'", Integer.valueOf(22));
+		p.put("'|'", Integer.valueOf(22));
+		p.put("'('", Integer.valueOf(-2));
+		p.put("`bnf_chardef`", Integer.valueOf(-2));
+		p.put("`ruleref`", Integer.valueOf(-2));
+		p.put("`identifier`", Integer.valueOf(-2));
+		p.put("`stringdef`", Integer.valueOf(-2));
 	}
 	private void loadParseAction_16()	{
 		Hashtable p = new Hashtable(10, 1);
 		parseTable.add(p);
-		p.put("`ruleref`", new Integer(5));
-		p.put("';'", new Integer(5));
-		p.put("'('", new Integer(5));
-		p.put("'|'", new Integer(5));
-		p.put("`quantifier`", new Integer(5));
-		p.put("')'", new Integer(5));
-		p.put("`identifier`", new Integer(5));
-		p.put("`stringdef`", new Integer(5));
-		p.put("'-'", new Integer(5));
-		p.put("`bnf_chardef`", new Integer(5));
+		p.put("`ruleref`", Integer.valueOf(5));
+		p.put("';'", Integer.valueOf(5));
+		p.put("'('", Integer.valueOf(5));
+		p.put("'|'", Integer.valueOf(5));
+		p.put("`quantifier`", Integer.valueOf(5));
+		p.put("')'", Integer.valueOf(5));
+		p.put("`identifier`", Integer.valueOf(5));
+		p.put("`stringdef`", Integer.valueOf(5));
+		p.put("'-'", Integer.valueOf(5));
+		p.put("`bnf_chardef`", Integer.valueOf(5));
 	}
 	private void loadParseAction_17()	{
 		Hashtable p = new Hashtable(10, 1);
 		parseTable.add(p);
-		p.put("`ruleref`", new Integer(8));
-		p.put("';'", new Integer(8));
-		p.put("'('", new Integer(8));
-		p.put("'|'", new Integer(8));
-		p.put("`quantifier`", new Integer(8));
-		p.put("')'", new Integer(8));
-		p.put("`identifier`", new Integer(8));
-		p.put("`stringdef`", new Integer(8));
-		p.put("'-'", new Integer(8));
-		p.put("`bnf_chardef`", new Integer(8));
+		p.put("`ruleref`", Integer.valueOf(8));
+		p.put("';'", Integer.valueOf(8));
+		p.put("'('", Integer.valueOf(8));
+		p.put("'|'", Integer.valueOf(8));
+		p.put("`quantifier`", Integer.valueOf(8));
+		p.put("')'", Integer.valueOf(8));
+		p.put("`identifier`", Integer.valueOf(8));
+		p.put("`stringdef`", Integer.valueOf(8));
+		p.put("'-'", Integer.valueOf(8));
+		p.put("`bnf_chardef`", Integer.valueOf(8));
 	}
 	private void loadParseAction_18()	{
 		Hashtable p = new Hashtable(9, 1);
 		parseTable.add(p);
-		p.put("`ruleref`", new Integer(15));
-		p.put("';'", new Integer(15));
-		p.put("'('", new Integer(15));
-		p.put("'|'", new Integer(15));
-		p.put("`quantifier`", new Integer(15));
-		p.put("')'", new Integer(15));
-		p.put("`identifier`", new Integer(15));
-		p.put("`stringdef`", new Integer(15));
-		p.put("`bnf_chardef`", new Integer(15));
+		p.put("`ruleref`", Integer.valueOf(15));
+		p.put("';'", Integer.valueOf(15));
+		p.put("'('", Integer.valueOf(15));
+		p.put("'|'", Integer.valueOf(15));
+		p.put("`quantifier`", Integer.valueOf(15));
+		p.put("')'", Integer.valueOf(15));
+		p.put("`identifier`", Integer.valueOf(15));
+		p.put("`stringdef`", Integer.valueOf(15));
+		p.put("`bnf_chardef`", Integer.valueOf(15));
 	}
 	private void loadParseAction_19()	{
 		Hashtable p = new Hashtable(10, 1);
 		parseTable.add(p);
-		p.put("`ruleref`", new Integer(4));
-		p.put("';'", new Integer(4));
-		p.put("'('", new Integer(4));
-		p.put("'|'", new Integer(4));
-		p.put("`quantifier`", new Integer(4));
-		p.put("')'", new Integer(4));
-		p.put("`identifier`", new Integer(4));
-		p.put("`stringdef`", new Integer(4));
-		p.put("'-'", new Integer(4));
-		p.put("`bnf_chardef`", new Integer(4));
+		p.put("`ruleref`", Integer.valueOf(4));
+		p.put("';'", Integer.valueOf(4));
+		p.put("'('", Integer.valueOf(4));
+		p.put("'|'", Integer.valueOf(4));
+		p.put("`quantifier`", Integer.valueOf(4));
+		p.put("')'", Integer.valueOf(4));
+		p.put("`identifier`", Integer.valueOf(4));
+		p.put("`stringdef`", Integer.valueOf(4));
+		p.put("'-'", Integer.valueOf(4));
+		p.put("`bnf_chardef`", Integer.valueOf(4));
 	}
 	private void loadParseAction_20()	{
 		Hashtable p = new Hashtable(2, 1);
 		parseTable.add(p);
-		p.put("`identifier`", new Integer(25));
-		p.put("\"EoI\"", new Integer(25));
+		p.put("`identifier`", Integer.valueOf(25));
+		p.put("\"EoI\"", Integer.valueOf(25));
 	}
 	private void loadParseAction_21()	{
 		Hashtable p = new Hashtable(8, 1);
 		parseTable.add(p);
-		p.put("`ruleref`", new Integer(-2));
-		p.put("'|'", new Integer(22));
-		p.put("';'", new Integer(22));
-		p.put("`stringdef`", new Integer(-2));
-		p.put("')'", new Integer(22));
-		p.put("`bnf_chardef`", new Integer(-2));
-		p.put("`identifier`", new Integer(-2));
-		p.put("'('", new Integer(-2));
+		p.put("`ruleref`", Integer.valueOf(-2));
+		p.put("'|'", Integer.valueOf(22));
+		p.put("';'", Integer.valueOf(22));
+		p.put("`stringdef`", Integer.valueOf(-2));
+		p.put("')'", Integer.valueOf(22));
+		p.put("`bnf_chardef`", Integer.valueOf(-2));
+		p.put("`identifier`", Integer.valueOf(-2));
+		p.put("'('", Integer.valueOf(-2));
 	}
 	private void loadParseAction_22()	{
 		Hashtable p = new Hashtable(1, 1);
 		parseTable.add(p);
-		p.put("`bnf_chardef`", new Integer(-2));
+		p.put("`bnf_chardef`", Integer.valueOf(-2));
 	}
 	private void loadParseAction_23()	{
 		Hashtable p = new Hashtable(8, 1);
 		parseTable.add(p);
-		p.put("';'", new Integer(19));
-		p.put("`ruleref`", new Integer(19));
-		p.put("'|'", new Integer(19));
-		p.put("'('", new Integer(19));
-		p.put("')'", new Integer(19));
-		p.put("`identifier`", new Integer(19));
-		p.put("`bnf_chardef`", new Integer(19));
-		p.put("`stringdef`", new Integer(19));
+		p.put("';'", Integer.valueOf(19));
+		p.put("`ruleref`", Integer.valueOf(19));
+		p.put("'|'", Integer.valueOf(19));
+		p.put("'('", Integer.valueOf(19));
+		p.put("')'", Integer.valueOf(19));
+		p.put("`identifier`", Integer.valueOf(19));
+		p.put("`bnf_chardef`", Integer.valueOf(19));
+		p.put("`stringdef`", Integer.valueOf(19));
 	}
 	private void loadParseAction_24()	{
 		Hashtable p = new Hashtable(8, 1);
 		parseTable.add(p);
-		p.put("';'", new Integer(17));
-		p.put("`ruleref`", new Integer(17));
-		p.put("'|'", new Integer(17));
-		p.put("'('", new Integer(17));
-		p.put("')'", new Integer(17));
-		p.put("`identifier`", new Integer(17));
-		p.put("`bnf_chardef`", new Integer(17));
-		p.put("`stringdef`", new Integer(17));
+		p.put("';'", Integer.valueOf(17));
+		p.put("`ruleref`", Integer.valueOf(17));
+		p.put("'|'", Integer.valueOf(17));
+		p.put("'('", Integer.valueOf(17));
+		p.put("')'", Integer.valueOf(17));
+		p.put("`identifier`", Integer.valueOf(17));
+		p.put("`bnf_chardef`", Integer.valueOf(17));
+		p.put("`stringdef`", Integer.valueOf(17));
 	}
 	private void loadParseAction_25()	{
 		Hashtable p = new Hashtable(10, 1);
 		parseTable.add(p);
-		p.put("`identifier`", new Integer(13));
-		p.put("')'", new Integer(13));
-		p.put("'('", new Integer(13));
-		p.put("`quantifier`", new Integer(13));
-		p.put("`ruleref`", new Integer(13));
-		p.put("'|'", new Integer(13));
-		p.put("';'", new Integer(13));
-		p.put("`stringdef`", new Integer(13));
-		p.put("`bnf_chardef`", new Integer(13));
-		p.put("'-'", new Integer(-2));
+		p.put("`identifier`", Integer.valueOf(13));
+		p.put("')'", Integer.valueOf(13));
+		p.put("'('", Integer.valueOf(13));
+		p.put("`quantifier`", Integer.valueOf(13));
+		p.put("`ruleref`", Integer.valueOf(13));
+		p.put("'|'", Integer.valueOf(13));
+		p.put("';'", Integer.valueOf(13));
+		p.put("`stringdef`", Integer.valueOf(13));
+		p.put("`bnf_chardef`", Integer.valueOf(13));
+		p.put("'-'", Integer.valueOf(-2));
 	}
 	private void loadParseAction_26()	{
 		Hashtable p = new Hashtable(4, 1);
 		parseTable.add(p);
-		p.put("`stringdef`", new Integer(-2));
-		p.put("`ruleref`", new Integer(-2));
-		p.put("`identifier`", new Integer(-2));
-		p.put("`bnf_chardef`", new Integer(-2));
+		p.put("`stringdef`", Integer.valueOf(-2));
+		p.put("`ruleref`", Integer.valueOf(-2));
+		p.put("`identifier`", Integer.valueOf(-2));
+		p.put("`bnf_chardef`", Integer.valueOf(-2));
 	}
 	private void loadParseAction_27()	{
 		Hashtable p = new Hashtable(10, 1);
 		parseTable.add(p);
-		p.put("`ruleref`", new Integer(11));
-		p.put("';'", new Integer(11));
-		p.put("'('", new Integer(11));
-		p.put("'|'", new Integer(11));
-		p.put("`quantifier`", new Integer(11));
-		p.put("')'", new Integer(11));
-		p.put("`identifier`", new Integer(11));
-		p.put("`stringdef`", new Integer(11));
-		p.put("'-'", new Integer(11));
-		p.put("`bnf_chardef`", new Integer(11));
+		p.put("`ruleref`", Integer.valueOf(11));
+		p.put("';'", Integer.valueOf(11));
+		p.put("'('", Integer.valueOf(11));
+		p.put("'|'", Integer.valueOf(11));
+		p.put("`quantifier`", Integer.valueOf(11));
+		p.put("')'", Integer.valueOf(11));
+		p.put("`identifier`", Integer.valueOf(11));
+		p.put("`stringdef`", Integer.valueOf(11));
+		p.put("'-'", Integer.valueOf(11));
+		p.put("`bnf_chardef`", Integer.valueOf(11));
 	}
 	private void loadParseAction_28()	{
 		Hashtable p = new Hashtable(2, 1);
 		parseTable.add(p);
-		p.put("')'", new Integer(-2));
-		p.put("'|'", new Integer(-2));
+		p.put("')'", Integer.valueOf(-2));
+		p.put("'|'", Integer.valueOf(-2));
 	}
 	private void loadParseAction_29()	{
 		Hashtable p = new Hashtable(3, 1);
 		parseTable.add(p);
-		p.put("')'", new Integer(23));
-		p.put("';'", new Integer(23));
-		p.put("'|'", new Integer(23));
+		p.put("')'", Integer.valueOf(23));
+		p.put("';'", Integer.valueOf(23));
+		p.put("'|'", Integer.valueOf(23));
 	}
 	private void loadParseAction_30()	{
 		Hashtable p = new Hashtable(10, 1);
 		parseTable.add(p);
-		p.put("`ruleref`", new Integer(3));
-		p.put("';'", new Integer(3));
-		p.put("'('", new Integer(3));
-		p.put("'|'", new Integer(3));
-		p.put("`quantifier`", new Integer(3));
-		p.put("')'", new Integer(3));
-		p.put("`identifier`", new Integer(3));
-		p.put("`stringdef`", new Integer(3));
-		p.put("'-'", new Integer(3));
-		p.put("`bnf_chardef`", new Integer(3));
+		p.put("`ruleref`", Integer.valueOf(3));
+		p.put("';'", Integer.valueOf(3));
+		p.put("'('", Integer.valueOf(3));
+		p.put("'|'", Integer.valueOf(3));
+		p.put("`quantifier`", Integer.valueOf(3));
+		p.put("')'", Integer.valueOf(3));
+		p.put("`identifier`", Integer.valueOf(3));
+		p.put("`stringdef`", Integer.valueOf(3));
+		p.put("'-'", Integer.valueOf(3));
+		p.put("`bnf_chardef`", Integer.valueOf(3));
 	}
 	private void loadParseAction_31()	{
 		Hashtable p = new Hashtable(10, 1);
 		parseTable.add(p);
-		p.put("`ruleref`", new Integer(10));
-		p.put("';'", new Integer(10));
-		p.put("'('", new Integer(10));
-		p.put("'|'", new Integer(10));
-		p.put("`quantifier`", new Integer(10));
-		p.put("')'", new Integer(10));
-		p.put("`identifier`", new Integer(10));
-		p.put("`stringdef`", new Integer(10));
-		p.put("'-'", new Integer(10));
-		p.put("`bnf_chardef`", new Integer(10));
+		p.put("`ruleref`", Integer.valueOf(10));
+		p.put("';'", Integer.valueOf(10));
+		p.put("'('", Integer.valueOf(10));
+		p.put("'|'", Integer.valueOf(10));
+		p.put("`quantifier`", Integer.valueOf(10));
+		p.put("')'", Integer.valueOf(10));
+		p.put("`identifier`", Integer.valueOf(10));
+		p.put("`stringdef`", Integer.valueOf(10));
+		p.put("'-'", Integer.valueOf(10));
+		p.put("`bnf_chardef`", Integer.valueOf(10));
 	}
 	private void loadParseAction_32()	{
 		Hashtable p = new Hashtable(10, 1);
 		parseTable.add(p);
-		p.put("`ruleref`", new Integer(9));
-		p.put("';'", new Integer(9));
-		p.put("'('", new Integer(9));
-		p.put("'|'", new Integer(9));
-		p.put("`quantifier`", new Integer(9));
-		p.put("')'", new Integer(9));
-		p.put("`identifier`", new Integer(9));
-		p.put("`stringdef`", new Integer(9));
-		p.put("'-'", new Integer(9));
-		p.put("`bnf_chardef`", new Integer(9));
+		p.put("`ruleref`", Integer.valueOf(9));
+		p.put("';'", Integer.valueOf(9));
+		p.put("'('", Integer.valueOf(9));
+		p.put("'|'", Integer.valueOf(9));
+		p.put("`quantifier`", Integer.valueOf(9));
+		p.put("')'", Integer.valueOf(9));
+		p.put("`identifier`", Integer.valueOf(9));
+		p.put("`stringdef`", Integer.valueOf(9));
+		p.put("'-'", Integer.valueOf(9));
+		p.put("`bnf_chardef`", Integer.valueOf(9));
 	}
 	private void loadParseAction_33()	{
 		Hashtable p = new Hashtable(10, 1);
 		parseTable.add(p);
-		p.put("`ruleref`", new Integer(12));
-		p.put("';'", new Integer(12));
-		p.put("'('", new Integer(12));
-		p.put("'|'", new Integer(12));
-		p.put("`quantifier`", new Integer(12));
-		p.put("')'", new Integer(12));
-		p.put("`identifier`", new Integer(12));
-		p.put("`stringdef`", new Integer(12));
-		p.put("'-'", new Integer(12));
-		p.put("`bnf_chardef`", new Integer(12));
+		p.put("`ruleref`", Integer.valueOf(12));
+		p.put("';'", Integer.valueOf(12));
+		p.put("'('", Integer.valueOf(12));
+		p.put("'|'", Integer.valueOf(12));
+		p.put("`quantifier`", Integer.valueOf(12));
+		p.put("')'", Integer.valueOf(12));
+		p.put("`identifier`", Integer.valueOf(12));
+		p.put("`stringdef`", Integer.valueOf(12));
+		p.put("'-'", Integer.valueOf(12));
+		p.put("`bnf_chardef`", Integer.valueOf(12));
 	}
 	private void loadParseAction_34()	{
 		Hashtable p = new Hashtable(9, 1);
 		parseTable.add(p);
-		p.put("`ruleref`", new Integer(16));
-		p.put("';'", new Integer(16));
-		p.put("'('", new Integer(16));
-		p.put("'|'", new Integer(16));
-		p.put("`quantifier`", new Integer(16));
-		p.put("')'", new Integer(16));
-		p.put("`identifier`", new Integer(16));
-		p.put("`stringdef`", new Integer(16));
-		p.put("`bnf_chardef`", new Integer(16));
+		p.put("`ruleref`", Integer.valueOf(16));
+		p.put("';'", Integer.valueOf(16));
+		p.put("'('", Integer.valueOf(16));
+		p.put("'|'", Integer.valueOf(16));
+		p.put("`quantifier`", Integer.valueOf(16));
+		p.put("')'", Integer.valueOf(16));
+		p.put("`identifier`", Integer.valueOf(16));
+		p.put("`stringdef`", Integer.valueOf(16));
+		p.put("`bnf_chardef`", Integer.valueOf(16));
 	}
 }

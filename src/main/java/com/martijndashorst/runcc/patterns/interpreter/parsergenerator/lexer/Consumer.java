@@ -199,7 +199,7 @@ class Consumer implements Comparable<Consumer>, Serializable {
 		else if (o instanceof CharacterSet)
 			return null;
 		else
-			return new Character(((String) o).charAt(0));
+			return Character.valueOf(((String) o).charAt(0));
 	}
 
 	/**
