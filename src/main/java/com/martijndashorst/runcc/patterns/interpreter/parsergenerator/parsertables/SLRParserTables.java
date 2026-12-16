@@ -45,8 +45,8 @@ public class SLRParserTables extends AbstractParserTables {
 
 		gotoTable = generateGoto(syntaxNodes);
 
-		Nullable nullAble = new Nullable(syntax, nonterminals);
-		firstSets = new FirstSets(syntax, nullAble, nonterminals);
+		Nullable nullAble = new Nullable(syntax);
+		firstSets = new FirstSets(syntax, nullAble);
 		followSets = new FollowSets(syntax, nullAble, firstSets);
 
 		parseTable = generateParseAction(syntaxNodes);

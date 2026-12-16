@@ -1,9 +1,7 @@
 package com.martijndashorst.runcc.patterns.interpreter.parsergenerator.parsertables;
 
 import java.util.ArrayList;
-import java.util.Hashtable;
 import java.util.List;
-import java.util.Map;
 
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Token;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Rule;
@@ -18,11 +16,10 @@ import com.martijndashorst.runcc.util.collections.UniqueAggregatingHashtable;
  * on the left side.
  * <p>
  * <b>Algorithm:</b><br>
- * Search all rules that contain the nonterminal on left side. Scan the left
- * side of every rule until a terminal or a non-nullable nonterminal appears.
- * The terminal goes to FIRST, the FIRST sets of all scanned nonterminals go to
- * FIRST. This implies that one must collect FIRST sets recursively, for every
- * scanned nonterminal.
+ * Scan the right side of every rule until a terminal or a non-nullable
+ * nonterminal appears. The terminal goes to FIRST, the FIRST sets of all
+ * scanned nonterminals go to FIRST. As a FIRST set can depend on sets that are
+ * not complete yet, repeat this for all rules until no set changes any more.
  * 
  * @author (c) 2000, Fritz Ritzberger
  */
@@ -38,112 +35,48 @@ class FirstSets extends UniqueAggregatingHashtable<String, String> {
 	 * @param nullAble
 	 *            Map containing Boolean true or false for nullability of every
 	 *            nonterminal.
-	 * @param nonterminals
-	 *            pre-built list of nonterminals
 	 */
-	public FirstSets(Syntax syntax, Nullable nullAble,
-			List<String> nonterminals) throws ParserBuildException {
-		// collect FIRST sets into this Hashtable where each
-		// nonterminal has a List of FIRST-symbols
-		Map<String, String> done = new Hashtable<>(nonterminals.size()); // avoid recursion
-		for (int i = 0; i < nonterminals.size(); i++) {
-			String nonterm = nonterminals.get(i);
-			generateFirstSet(syntax, nullAble, nonterm, done);
-		}
+	public FirstSets(Syntax syntax, Nullable nullAble) {
+		for (int i = 0; i < syntax.size(); i++)
+			put(syntax.getRule(i).getNonterminal(), new ArrayList<>());
+
+		boolean changed;
+		do {
+			changed = false;
+			for (int i = 0; i < syntax.size(); i++)
+				if (addFirstSymbols(syntax.getRule(i), nullAble))
+					changed = true;
+		} while (changed);
 	}
 
-	private void generateFirstSet(Syntax syntax, Nullable nullAble,
-			String nonterminal, Map<String, String> done) throws ParserBuildException {
-		if (get(nonterminal) != null)
-			return; // alreay done
+	/** Returns true when the FIRST set of the rule's nonterminal has changed. */
+	private boolean addFirstSymbols(Rule rule, Nullable nullAble) {
+		String nonterm = rule.getNonterminal();
+		int size = get(nonterm).size();
 
-		if (done.get(nonterminal) != null)
-			return;
-		done.put(nonterminal, nonterminal); // avoid endless loops
-		// System.err.println("generateFirstSet("+nonterminal+")");
+		if (rule.rightSize() <= 0)
+			add(nonterm, Nullable.NULL);
 
-		// The FIRST set of a nonterminal are all symbols
-		// that are on first position of the right side of all rules
-		// where the nonterminal is on the left side.
-		for (int k = 0; k < syntax.size(); k++) {
-			Rule rule = syntax.getRule(k);
-			String nonterm = rule.getNonterminal(); // left side of derivation
+		// while nullable, add the symbol and shift to the next
+		boolean nullable = true;
+		for (int i = 0; nullable && i < rule.rightSize(); i++) {
+			String symbol = rule.getRightSymbol(i);
 
-			if (nonterminal.equals(nonterm)) { // this rule derives the
-												// nonterminal
-				// if left side is empty, add NULL to FIRST of nonterminal
-				if (rule.rightSize() <= 0) {
-					add(nonterm, Nullable.NULL);
-				} else { // there are symbols on left side
-					boolean nullable = true; // enable loop until nullable
-
-					// While nullable, add the symbol, shift to the next and
-					// check if it is nullable again.
-					for (int i = 0; nullable && i < rule.rightSize(); i++) {
-						String symbol = rule.getRightSymbol(i);
-
-						nullable = false; // assume it is a terminal
-
-						if (Token.isTerminal(symbol)) {
-							add(nonterm, symbol);
-						} else {
-							// If there is a nonterminal on first position, add
-							// its FIRST set
-							// FIRST set of this nonterminal, but without
-							// null-word.
-							try {
-								generateFirstSet(syntax, nullAble, symbol, done); // enter
-																					// recursion
-
-								List<String> list = get(symbol); // get the
-																// results
-								for (int j = 0; list != null && j < list.size(); j++) {
-									String s = list.get(j);
-									add(nonterm, s);
-								}
-
-								nullable = nullAble.isNullable(symbol);
-							} catch (Exception ex) {
-								throw new ParserBuildException(ex.getMessage()
-										+ " <- " + nonterm);
-							}
-						} // end if terminal
-					} // end for all symbols of rule
-
-					// If the last added symbol is the last of the rule and
-					// is a nonterminal and is nullable, add null to FIRST set.
-					// if (nullable) {
-					// Sets.addToSets(this, nonterm, Nullable.NULL);
-					// }
-
-				} // end if rule size > 1
-			} // end for al rules of syntax
+			if (Token.isTerminal(symbol)) {
+				add(nonterm, symbol);
+				nullable = false;
+			} else {
+				List<String> list = get(symbol);
+				for (int j = 0; j < list.size(); j++)
+					add(nonterm, list.get(j));
+				nullable = nullAble.isNullable(symbol);
+			}
 		}
-	}
-
-	/**
-	 * Overridden to check for equality of key and value: Exception is thrown
-	 * when so.
-	 */
-	@Override
-	public List<String> add(String key, String value) {
-		if (key.equals(value))
-			throw new IllegalArgumentException(
-					"Can not be FIRST of its own: key=" + key + ", value="
-							+ value);
-
-		return super.add(key, value);
+		return get(nonterm).size() > size;
 	}
 
 	/** Test main */
 	public static void main(String[] args) {
-		// nonterminals
-		List<String> nonterm = new ArrayList<>();
-		nonterm.add("S");
-		nonterm.add("T");
-		nonterm.add("F");
-		nonterm.add("L");
-
 		// rules
 		List<List<String>> sx = new ArrayList<>();
 
@@ -176,8 +109,7 @@ class FirstSets extends UniqueAggregatingHashtable<String, String> {
 
 		Syntax syntax = new Syntax(sx);
 		try {
-			FirstSets f = new FirstSets(syntax, new Nullable(syntax, nonterm),
-					nonterm);
+			FirstSets f = new FirstSets(syntax, new Nullable(syntax));
 			String s = "S";
 			System.err.println("FIRST(" + s + ") = " + f.get(s));
 		} catch (Exception e) {

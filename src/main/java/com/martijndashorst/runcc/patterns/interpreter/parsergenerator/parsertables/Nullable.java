@@ -3,7 +3,6 @@ package com.martijndashorst.runcc.patterns.interpreter.parsergenerator.parsertab
 import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.List;
-import java.util.Map;
 
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Token;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Rule;
@@ -15,11 +14,10 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Syn
  * right side (empty right side), expressing an optional rule.
  * <p>
  * <b>Algorithm:</b><br>
- * Sort rules by size. Search every rule that contain the nonterminal on left
- * side. Scan the left side of every rule until a terminal or a non-nullable
- * nonterminal appears. If found, rule is not nullable, else it is nullable. If
- * one of the rules that derive nonterminal is nullable, this nonterminal is
- * nullable.
+ * Assume that no nonterminal is nullable. A nonterminal is nullable when all
+ * symbols on the right side of one of its rules are nullable, which is always
+ * so for an empty right side. Repeat this for all rules until no further
+ * nullable nonterminal is found.
  * 
  * @author (c) 2000, Fritz Ritzberger
  */
@@ -34,17 +32,23 @@ class Nullable extends Hashtable<String, Boolean> {
 	 * 
 	 * @param syntax
 	 *            the grammar to scan for nonterminals and their nullability.
-	 * @param nonterminals
-	 *            pre-built list of nonterminals.
 	 */
-	public Nullable(Syntax syntax, List<String> nonterminals)
-			throws ParserBuildException {
-		// loop nonterminals
-		Map<String, String> done = new Hashtable<>(nonterminals.size()); // avoid endless loops
-		for (int i = 0; i < nonterminals.size(); i++) {
-			String nt = nonterminals.get(i);
-			checkNullability(syntax, nt, done);
-		}
+	public Nullable(Syntax syntax) {
+		for (int i = 0; i < syntax.size(); i++)
+			put(syntax.getRule(i).getNonterminal(), Boolean.FALSE);
+
+		boolean changed;
+		do {
+			changed = false;
+			for (int i = 0; i < syntax.size(); i++) {
+				Rule rule = syntax.getRule(i);
+				if (isNullable(rule.getNonterminal()) == false
+						&& isRightSideNullable(rule)) {
+					put(rule.getNonterminal(), Boolean.TRUE);
+					changed = true;
+				}
+			}
+		} while (changed);
 	}
 
 	/** Returns true if passed nonterminal is nullable, else false. */
@@ -53,73 +57,13 @@ class Nullable extends Hashtable<String, Boolean> {
 		return nullable.booleanValue();
 	}
 
-	private boolean checkNullability(Syntax syntax, String nonterm,
-			Map<String, String> done) throws ParserBuildException {
-		Boolean n = get(nonterm);
-		if (n != null)
-			return n.booleanValue();
-
-		if (done.get(nonterm) != null)
-			return false; // endless recursion
-
-		done.put(nonterm, nonterm); // avoid endless loops
-
-		// loop rules for an empty rule deriving this nonterminal
-		for (int j = 0; j < syntax.size(); j++) {
-			Rule rule = syntax.getRule(j);
-			String nt = rule.getNonterminal(); // left side of derivation
-
-			if (nt.equals(nonterm) && rule.rightSize() <= 0) // this rule
-																// derives the
-																// nonterminal
-																// and is empty
-				return putSymbol(nonterm, true);
+	private boolean isRightSideNullable(Rule rule) {
+		for (int i = 0; i < rule.rightSize(); i++) {
+			String symbol = rule.getRightSymbol(i);
+			if (Token.isTerminal(symbol) || isNullable(symbol) == false)
+				return false;
 		}
-
-		// loop rules for nullable nonterminal sequences
-		for (int j = 0; j < syntax.size(); j++) {
-			Rule rule = syntax.getRule(j);
-			String nt = rule.getNonterminal(); // left side of derivation
-
-			if (nt.equals(nonterm)) { // this rule derives the nonterminal
-				boolean nullable = true; // assume it is nullable
-
-				// then all symbols on right side must be nullable
-				for (int i = 0; nullable && i < rule.rightSize(); i++) {
-					String symbol = rule.getRightSymbol(i);
-
-					if (Token.isTerminal(symbol)) { // a terminal ends
-													// symbol-loop
-						nullable = false;
-					} else if (symbol.equals(nonterm) == false) { // do not
-																	// search
-																	// self
-						try {
-							nullable = checkNullability(syntax, symbol, done); // is
-																				// nullable
-																				// when
-																				// this
-																				// symbol
-																				// is
-																				// nullable
-						} catch (Exception ex) {
-							throw new ParserBuildException("Nullable ERROR: "
-									+ ex.getMessage() + " <- " + nonterm);
-						}
-					}
-				}
-
-				if (nullable) // one nullable rule is enough for nonterminal to
-								// be nullable
-					return putSymbol(nonterm, true);
-			}
-		}
-		return putSymbol(nonterm, false);
-	}
-
-	private boolean putSymbol(String symbol, boolean value) {
-		put(symbol, Boolean.valueOf(value));
-		return value;
+		return true;
 	}
 
 	/**
@@ -138,12 +82,6 @@ class Nullable extends Hashtable<String, Boolean> {
 	// test main
 
 	public static void main(String[] args) {
-		List<String> nt = new ArrayList<>();
-		nt.add("S");
-		nt.add("T");
-		nt.add("F");
-		nt.add("L");
-
 		List<List<String>> sx = new ArrayList<>();
 
 		List<String> r = new ArrayList<>();
@@ -168,8 +106,13 @@ class Nullable extends Hashtable<String, Boolean> {
 		// r.add("S");
 		sx.add(r);
 
+		r = new ArrayList<>();
+		r.add("L");
+		r.add("'l'");
+		sx.add(r);
+
 		try {
-			Nullable n = new Nullable(new Syntax(sx), nt);
+			Nullable n = new Nullable(new Syntax(sx));
 			String s = "S";
 			System.err.println("nullable " + s + ": " + n.isNullable(s));
 		} catch (Exception e) {
