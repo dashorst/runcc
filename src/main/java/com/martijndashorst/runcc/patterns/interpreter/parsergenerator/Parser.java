@@ -205,7 +205,8 @@ public class Parser implements Serializable {
 	 * @param input
 	 *            the input to parse, as File, InputStream, Reader, String or
 	 *            StringBuffer.
-	 * @return a null value when the input is correct, else what is wrong.
+	 * @return <i>Parsed</i> with null as value when the input is correct, else
+	 *         <i>Failed</i> with what is wrong.
 	 */
 	public ParseResult parse(Object input) throws IOException {
 		return parse(input, null);
@@ -226,8 +227,9 @@ public class Parser implements Serializable {
 	 *            StringBuffer.
 	 * @param semantic
 	 *            the semantic to apply to parser results, can be null.
-	 * @return the value the semantic returned for the last rule when the input
-	 *         is correct, else what is wrong.
+	 * @return <i>Parsed</i> with the value the semantic returned for the last
+	 *         rule when the input is correct, else <i>Failed</i> with what is
+	 *         wrong.
 	 */
 	public ParseResult parse(Object input, Semantic semantic) throws IOException {
 		clear();
@@ -249,10 +251,11 @@ public class Parser implements Serializable {
 
 			Integer action = getParserTables().getParseAction(top(), token.symbol);
 
-			if (action.equals(ParserTables.ACCEPT))
+			boolean accepted = action.equals(ParserTables.ACCEPT);
+			if (accepted && Token.isEpsilon(token))
 				return new ParseResult.Parsed(result);
 
-			if (action.equals(ParserTables.ERROR))
+			if (accepted || action.equals(ParserTables.ERROR)) // text "EoI" is not the end of input
 				return failed(ParseError.Kind.UNEXPECTED_SYMBOL, token);
 
 			if (action.equals(ParserTables.SHIFT)) {

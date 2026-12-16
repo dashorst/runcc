@@ -187,7 +187,8 @@ public class SerializedParser extends SerializedObject {
 					+ " millis");
 			lexer.setDebug(true);
 
-			System.err.println("Parsing result is " + parser.parse(fileToParse));
+			parser.parse(fileToParse).orElseThrow();
+			System.err.println("Parsing succeeded");
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

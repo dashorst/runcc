@@ -257,7 +257,7 @@ public class LexerImpl implements Lexer, StrategyFactoryMethod, Serializable {
 
 		// error state, return an error Token with null symbol
 		Token.Address end = new Token.Address(input.getReadLine(),
-				input.getReadColumn(), input.getScanOffset());
+				input.getReadColumn(), input.getReadOffset());
 		return createToken(null, input.getUnreadText(), new Token.Range(start,
 				end));
 	}

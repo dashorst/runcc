@@ -469,7 +469,8 @@ When you want to read some input that does not provide an end-of-input mark (EOF
 	Token token = getNextToken(someLexerSemantic);
 	if (token.symbol == null)
 	    System.out.println("error!");
-	System.out.println("Unread text starts at offset "+token.range.end.offset);
+	else
+	    System.out.println("Unread text starts at offset "+token.range.end.offset);
 
 Three kinds of ParserTables
 ---------------------------

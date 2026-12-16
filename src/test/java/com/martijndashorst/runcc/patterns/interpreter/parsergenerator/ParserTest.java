@@ -55,6 +55,7 @@ class ParserTest {
 		ParseError error = error("1 +\n ? 2");
 
 		assertEquals(ParseError.Kind.UNKNOWN_TEXT, error.kind());
+		assertEquals(new Token.Range(new Token.Address(2, 1, 5), new Token.Address(2, 2, 6)), error.range());
 		assertEquals("Line 2, column 2: unknown text \"?\", expected `number`", error.message());
 	}
 
@@ -74,10 +75,10 @@ class ParserTest {
 
 	@Test
 	void exceptionContainsTheErrors() throws Exception {
-		ParseResult result = parser.parse("1 +");
+		Failed result = assertInstanceOf(Failed.class, parser.parse("1 +"));
 
 		ParseException exception = assertThrows(ParseException.class, result::orElseThrow);
-		assertEquals(List.of(error("1 +")), exception.getErrors());
+		assertEquals(result.errors(), exception.getErrors());
 		assertEquals("Line 1, column 4: found end of input, expected `number`", exception.getMessage());
 	}
 
