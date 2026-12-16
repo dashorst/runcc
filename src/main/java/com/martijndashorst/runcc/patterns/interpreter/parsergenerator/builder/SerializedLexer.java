@@ -109,7 +109,14 @@ public class SerializedLexer extends SerializedObject {
 	 */
 	public Lexer get(Object syntaxInput, String baseName, List<String> tokenSymbols,
 			List<String> ignoredSymbols) throws Exception {
-		Lexer lexer = readLexer(syntaxInput, baseName);
+		Lexer lexer = null;
+		if (PRODUCTION) {
+			if (baseName == null)
+				baseName = baseNameFromSyntax(syntaxInput);
+			syntaxInput = readText(syntaxInput);
+			lexer = (Lexer) read(ensureFileName(syntaxInput, baseName),
+					source(syntaxInput, tokenSymbols, ignoredSymbols));
+		}
 		if (lexer == null)
 			lexer = buildAndStoreLexer(syntaxInput, baseName, tokenSymbols,
 					ignoredSymbols);
@@ -120,23 +127,6 @@ public class SerializedLexer extends SerializedObject {
 		if (baseName == null)
 			baseName = baseNameFromSyntax(syntaxInput);
 		return baseName + "Lexer.ser";
-	}
-
-	/**
-	 * Tries to read the lexer from a serialized file. One of the two arguments
-	 * must be non-null.
-	 * 
-	 * @param syntaxInput
-	 *            the lexer syntax input to retrieve a default name when it is a
-	 *            File
-	 * @param baseName
-	 *            if baseName is "Xml", the file "XmlLexer.ser" will be read,
-	 *            can be null
-	 */
-	public Lexer readLexer(Object syntaxInput, String baseName) {
-		if (PRODUCTION)
-			return (Lexer) read(ensureFileName(syntaxInput, baseName));
-		return null;
 	}
 
 	/**
@@ -151,6 +141,9 @@ public class SerializedLexer extends SerializedObject {
 	 */
 	public Lexer buildAndStoreLexer(Object syntaxInput, String baseName,
 			List<String> tokenSymbols, List<String> ignoredSymbols) throws Exception {
+		String fileName = ensureFileName(syntaxInput, baseName);
+		syntaxInput = readText(syntaxInput);
+		List<?> source = source(syntaxInput, tokenSymbols, ignoredSymbols);
 		Syntax syntax = toSyntax(syntaxInput);
 
 		if (tokenSymbols == null || ignoredSymbols == null) {
@@ -173,7 +166,7 @@ public class SerializedLexer extends SerializedObject {
 				+ ts.getTimeMillis() + " millis");
 
 		if (PRODUCTION)
-			write(ensureFileName(syntaxInput, baseName), lexer);
+			write(fileName, source, lexer);
 
 		return lexer;
 	}

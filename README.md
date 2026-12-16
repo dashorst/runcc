@@ -60,7 +60,8 @@ RunCC features simplicity and the absence of any cryptography except an EBNF
 dialect.
 
 RunCC serializes built parsers and lexers to speed up the building process
-next time they are needed, so
+next time they are needed. A stored parser is only used for the same grammar,
+the same kind of parser tables and the same version of RunCC.
 
 RunCC provides source generation only as option. It can generate Java code for
 ParserTables, Syntax, and Semantic skeletons.

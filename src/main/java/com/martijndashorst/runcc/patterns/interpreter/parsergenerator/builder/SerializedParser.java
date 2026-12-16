@@ -1,11 +1,13 @@
 package com.martijndashorst.runcc.patterns.interpreter.parsergenerator.builder;
 
 import java.io.File;
+import java.util.List;
 
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Lexer;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Parser;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParserTables;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.parsertables.AbstractParserTables;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.parsertables.LALRParserTables;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Syntax;
 
 /**
@@ -115,8 +117,14 @@ public class SerializedParser extends SerializedObject {
 			Object syntaxInput, String baseName) throws Exception {
 		com.martijndashorst.runcc.util.TimeStopper ts = new com.martijndashorst.runcc.util.TimeStopper();
 
-		Parser parser = PRODUCTION ? (Parser) read(ensureFileName(syntaxInput,
-				baseName)) : null;
+		if (parserType == null)
+			parserType = LALRParserTables.class;
+
+		String fileName = ensureFileName(syntaxInput, baseName);
+		syntaxInput = readText(syntaxInput);
+		List<?> source = source(syntaxInput, parserType.getName());
+
+		Parser parser = PRODUCTION ? (Parser) read(fileName, source) : null;
 		if (parser == null) {
 			SerializedLexer lexerFactory = newSerializedLexer();
 			lexerFactory.PRODUCTION = false; // do not store this lexer, it will
@@ -142,7 +150,7 @@ public class SerializedParser extends SerializedObject {
 			parser.setLexer(lexer);
 
 			if (PRODUCTION)
-				write(ensureFileName(syntaxInput, baseName), parser);
+				write(fileName, source, parser);
 		}
 
 		System.err.println("Parser construction took " + ts.getTimeMillis()

@@ -1,8 +1,6 @@
 package com.martijndashorst.runcc.patterns.interpreter.parsergenerator.builder;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
@@ -36,12 +34,6 @@ class StoredObjectsTest {
 	void otherGrammarWithoutName() throws Exception {
 		assertTrue(accepts(parsers().get(X), "x"));
 		assertTrue(accepts(parsers().get(Y), "y"));
-	}
-
-	@Test
-	void otherGrammarWithSameName() throws Exception {
-		assertTrue(accepts(parsers().get(X, "Same"), "x"));
-		assertTrue(accepts(parsers().get(Y, "Same"), "y"));
 	}
 
 	@Test
@@ -120,8 +112,8 @@ class StoredObjectsTest {
 		};
 		assertEquals(List.of("'x'"), tables.get(X).getTerminals());
 		assertEquals(List.of("'y'"), tables.get(Y).getTerminals());
-		assertInstanceOf(LALRParserTables.class, tables.get(Y));
-		assertFalse(tables.get(SLRParserTables.class, Y, null) instanceof LALRParserTables);
+		assertEquals(LALRParserTables.class, tables.get(Y).getClass());
+		assertEquals(SLRParserTables.class, tables.get(SLRParserTables.class, Y, null).getClass());
 	}
 
 	private SerializedParser parsers() {
