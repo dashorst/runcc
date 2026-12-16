@@ -35,7 +35,30 @@ public class SLRParserTables extends AbstractParserTables {
 	public SLRParserTables(Syntax syntax) throws ParserBuildException {
 		this.syntax = addStartSymbol(syntax); // add START symbol to begin
 		getAllSymbols();
+		warnAboutEndlessNonterminals();
 		init();
+	}
+
+	// A nonterminal can finish when all nonterminals in one of its rules can.
+	private void warnAboutEndlessNonterminals() {
+		List<String> endless = new ArrayList<>(nonterminals);
+		boolean changed;
+		do {
+			changed = false;
+			for (int i = 0; i < syntax.size(); i++) {
+				Rule rule = syntax.getRule(i);
+				boolean finishes = true;
+				for (int j = 0; finishes && j < rule.rightSize(); j++)
+					finishes = endless.contains(rule.getRightSymbol(j)) == false;
+
+				if (finishes && endless.remove(rule.getNonterminal()))
+					changed = true;
+			}
+		} while (changed);
+
+		if (endless.isEmpty() == false)
+			System.err.println("WARNING: Nonterminals that can never finish: "
+					+ endless);
 	}
 
 	/** Builds SLR bottom-up parser tables. */

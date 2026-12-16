@@ -54,9 +54,6 @@ class FirstSets extends UniqueAggregatingHashtable<String, String> {
 		String nonterm = rule.getNonterminal();
 		int size = get(nonterm).size();
 
-		if (rule.rightSize() <= 0)
-			add(nonterm, Nullable.NULL);
-
 		// while nullable, add the symbol and shift to the next
 		boolean nullable = true;
 		for (int i = 0; nullable && i < rule.rightSize(); i++) {

@@ -23,9 +23,6 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Syn
  */
 
 class Nullable extends Hashtable<String, Boolean> {
-	/** The special empty symbol. */
-	public static final String NULL = "";
-
 	/**
 	 * Explores the nullability of all nonterminals in syntax. Provides
 	 * nullability as Boolean within this Map, key is nonterminal.

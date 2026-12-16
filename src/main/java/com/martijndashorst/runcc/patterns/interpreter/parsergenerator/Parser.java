@@ -332,7 +332,8 @@ public class Parser implements Serializable {
 	 * and top of stack is not ERROR. Within loop, get next action from
 	 * PARSE-ACTION table using current state and token symbol. When action
 	 * greater than zero, call reduce(), else when action is SHIFT, call
-	 * shift().
+	 * shift(). Stop when reducing repeats itself without reading input, which
+	 * is possible when the grammar has an endless derivation.
 	 * 
 	 * @return true when input was syntactically correct.
 	 */
@@ -344,6 +345,9 @@ public class Parser implements Serializable {
 			dump("initial token symbol >" + token.symbol + "<, text >"
 					+ token.text + "<");
 
+		List<Top> tops = new ArrayList<>(); // since input was read
+		addTop(tops);
+
 		while (token.symbol != null && // lexer error
 				action.equals(ParserTables.ACCEPT) == false && // input accepted
 				action.equals(ParserTables.ERROR) == false && // parse-action
@@ -352,15 +356,59 @@ public class Parser implements Serializable {
 		{
 			action = getParserTables().getParseAction(top(), token.symbol);
 
-			if (action.intValue() > 0)
+			boolean pushed = true;
+			if (action.intValue() > 0) {
 				reduce(action);
-			else if (action.equals(ParserTables.SHIFT))
+			} else if (action.equals(ParserTables.SHIFT)) {
+				if (Token.isEpsilon(token) == false) // else nothing was read
+					tops.clear();
 				token = shift(token);
+			} else {
+				pushed = false;
+			}
+
+			if (pushed && addTop(tops) == false) {
+				ensureOut().println("ERROR: Endless derivation, symbol: "
+						+ (Token.isEpsilon(token) ? "EOF" : token.symbol)
+						+ ", state " + top());
+				lexer.dump(out);
+				result = null;
+				return false;
+			}
 
 			action = recover(action, token); // recover if error
 		}
 
 		return detectError(token, top(), action);
+	}
+
+	/** A state that was on top of the stack, when the stack had this size. */
+	private record Top(int size, Integer state) {
+	}
+
+	/**
+	 * Adds the top of the stack to the tops since input was read.
+	 * <p>
+	 * The same input symbol leads to the same actions again when the state was
+	 * already on top, and the stack still has that state in the same place.
+	 * 
+	 * @return false when the parser repeats itself.
+	 */
+	private boolean addTop(List<Top> tops) {
+		Top top = new Top(stateStack.size(), top());
+
+		// what was on top of a larger stack has been removed
+		while (tops.isEmpty() == false
+				&& tops.get(tops.size() - 1).size() > top.size())
+			tops.remove(tops.size() - 1);
+
+		for (Top earlier : tops)
+			if (earlier.state().equals(top.state())
+					&& stateStack.get(earlier.size() - 1).equals(top.state()))
+				return false;
+
+		tops.add(top);
+		return true;
 	}
 
 	/**
