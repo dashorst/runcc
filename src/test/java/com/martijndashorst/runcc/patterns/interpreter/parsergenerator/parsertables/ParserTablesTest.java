@@ -8,6 +8,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -38,6 +39,20 @@ class ParserTablesTest {
 			{ "F", "'1'" },
 			{ "F", "'-'", "F" }, };
 
+	private static final String[][] CALLS_OF_CALLS = {
+			{ "S", "E" },
+			{ "S", "N", "C" },
+			{ "N", "'n'" },
+			{ "E", "C", "'('", "')'" },
+			{ "E", "'x'" },
+			{ "C", "E" }, };
+
+	private static final String[][] REPEATED_OPTIONAL_PREFIX = {
+			{ "S", "M", "S" },
+			{ "S", "'a'" },
+			{ "M" },
+			{ "M", "'m'" }, };
+
 	private final Class<? extends AbstractParserTables> tables;
 
 	ParserTablesTest(Class<? extends AbstractParserTables> tables) {
@@ -63,6 +78,20 @@ class ParserTablesTest {
 		assertTrue(parse(ENDS_IN_OWN_NONTERMINAL, "--1").accepted());
 		assertTrue(parse(ENDS_IN_OWN_NONTERMINAL, "-1+--1").accepted());
 		assertFalse(parse(ENDS_IN_OWN_NONTERMINAL, "1-").accepted());
+	}
+
+	@Test
+	void nonterminalsReferToEachOther() throws Exception {
+		assertTrue(parse(CALLS_OF_CALLS, "x()").accepted());
+		assertTrue(parse(CALLS_OF_CALLS, "nx()()").accepted());
+		assertFalse(parse(CALLS_OF_CALLS, "n").accepted());
+	}
+
+	@Test
+	@Timeout(value = 5, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+	void incompleteInputAfterRepeatedOptionalPrefix() throws Exception {
+		assertTrue(parse(REPEATED_OPTIONAL_PREFIX, "mma").accepted());
+		assertFalse(parse(REPEATED_OPTIONAL_PREFIX, "m").accepted());
 	}
 
 	@Test
