@@ -1,6 +1,7 @@
 package com.martijndashorst.runcc.patterns.interpreter.parsergenerator.builder;
 
 import java.io.File;
+import java.util.List;
 
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParserTables;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.parsertables.AbstractParserTables;
@@ -106,8 +107,18 @@ public class SerializedTables extends SerializedObject {
 	public AbstractParserTables get(
 			Class<? extends AbstractParserTables> parserType,
 			Object syntaxInput, String baseName) throws Exception {
-		AbstractParserTables parserTables = readParserTables(syntaxInput,
-				baseName);
+		if (parserType == null)
+			parserType = LALRParserTables.class;
+
+		AbstractParserTables parserTables = null;
+		if (PRODUCTION) {
+			if (baseName == null)
+				baseName = baseNameFromSyntax(syntaxInput);
+			syntaxInput = readText(syntaxInput);
+			parserTables = (AbstractParserTables) read(
+					ensureFileName(syntaxInput, baseName),
+					source(syntaxInput, parserType.getName()));
+		}
 		if (parserTables == null)
 			parserTables = buildAndStoreParserTables(parserType, null,
 					syntaxInput, baseName);
@@ -120,14 +131,11 @@ public class SerializedTables extends SerializedObject {
 		return baseName + "ParserTables.ser";
 	}
 
-	public AbstractParserTables readParserTables(Object syntaxInput,
-			String baseName) {
-		if (PRODUCTION)
-			return (AbstractParserTables) read(ensureFileName(syntaxInput,
-					baseName));
-		return null;
-	}
-
+	/**
+	 * Builds parser tables from scratch and stores them. When a parserSyntax is
+	 * passed, the tables are built from exactly those rules and not stored, as
+	 * <i>get()</i> would build other tables from them.
+	 */
 	public AbstractParserTables buildAndStoreParserTables(
 			Class<? extends AbstractParserTables> parserType,
 			Syntax parserSyntax, Object syntaxInput, String baseName)
@@ -135,8 +143,15 @@ public class SerializedTables extends SerializedObject {
 		if (parserType == null)
 			parserType = LALRParserTables.class;
 
-		Syntax syntax = parserSyntax == null ? toSyntax(syntaxInput)
-				: parserSyntax;
+		String fileName = null;
+		List<?> source = null;
+		Syntax syntax = parserSyntax;
+		if (parserSyntax == null) {
+			fileName = ensureFileName(syntaxInput, baseName);
+			syntaxInput = readText(syntaxInput);
+			source = source(syntaxInput, parserType.getName());
+			syntax = toSyntax(syntaxInput);
+		}
 
 		com.martijndashorst.runcc.util.TimeStopper ts = new com.martijndashorst.runcc.util.TimeStopper();
 		AbstractParserTables parserTables = AbstractParserTables.construct(
@@ -144,8 +159,8 @@ public class SerializedTables extends SerializedObject {
 		System.err.println("ParserTables scratch construction took "
 				+ ts.getTimeMillis() + " millis");
 
-		if (PRODUCTION)
-			write(ensureFileName(syntaxInput, baseName), parserTables);
+		if (PRODUCTION && source != null)
+			write(fileName, source, parserTables);
 
 		return parserTables;
 	}

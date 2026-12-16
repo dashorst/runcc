@@ -28,36 +28,26 @@ public class DtdLexer {
 
 		TimeStopper timer = new TimeStopper();
 
-		SerializedLexer builder = new SerializedLexer();
-		LexerImpl lexer;
+		// read the DTD syntax (fragment) from EBNF file
+		Syntax dtdSyntax = new SyntaxBuilder(new InputStreamReader(
+				DtdLexer.class.getResourceAsStream("Dtd.syntax")))
+				.getSyntax();
+		// read the XML syntax from EBNF file
+		Syntax xmlSyntax = new SyntaxBuilder(new InputStreamReader(
+				DtdLexer.class.getResourceAsStream("Xml.syntax")))
+				.getSyntax();
 
-		if ((lexer = (LexerImpl) builder.readLexer(null, "Dtd")) == null) { // try
-																			// to
-																			// get
-																			// serialized
-																			// lexer
-			// read the DTD syntax (fragment) from EBNF file
-			Syntax dtdSyntax = new SyntaxBuilder(new InputStreamReader(
-					DtdLexer.class.getResourceAsStream("Dtd.syntax")))
-					.getSyntax();
-			// read the XML syntax from EBNF file
-			Syntax xmlSyntax = new SyntaxBuilder(new InputStreamReader(
-					DtdLexer.class.getResourceAsStream("Xml.syntax")))
-					.getSyntax();
+		// resolve DTD syntax from XML syntax (which contains most of DTD
+		// rules for processing embedded DTDs)
+		dtdSyntax.resolveFrom(xmlSyntax);
+		// System.err.println("DTD Syntax is:\n"+dtdSyntax);
 
-			// resolve DTD syntax from XML syntax (which contains most of DTD
-			// rules for processing embedded DTDs)
-			dtdSyntax.resolveFrom(xmlSyntax);
-			// System.err.println("DTD Syntax is:\n"+dtdSyntax);
-
-			// put the lexer to file cache for next call
-			SyntaxSeparation separation = new SyntaxSeparation(dtdSyntax);
-			lexer = (LexerImpl) builder.buildAndStoreLexer(
-					// store the lexer for next call
-					separation.getLexerSyntax(), "Dtd",
-					separation.getTokenSymbols(),
-					separation.getIgnoredSymbols());
-		}
+		SyntaxSeparation separation = new SyntaxSeparation(dtdSyntax);
+		// load the stored lexer, or build and store it for next call
+		LexerImpl lexer = (LexerImpl) new SerializedLexer().get(
+				separation.getLexerSyntax(), "Dtd",
+				separation.getTokenSymbols(),
+				separation.getIgnoredSymbols());
 
 		System.err.println("time to build DTD file parser was "
 				+ timer.getInterval());
