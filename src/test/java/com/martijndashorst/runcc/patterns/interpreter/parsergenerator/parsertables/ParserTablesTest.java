@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
@@ -53,6 +54,30 @@ class ParserTablesTest {
 			{ "M" },
 			{ "M", "'m'" }, };
 
+	/** The reduce/reduce conflict is solved in favour of the endless rule. */
+	private static final String[][] BECOMES_ITSELF = {
+			{ "E", "E" },
+			{ "E", "'a'" },
+			{ "S", "E" }, };
+
+	/** The stack grows with every empty "A". */
+	private static final String[][] STARTS_WITH_EMPTY = {
+			{ "S", "A", "S", "'c'" },
+			{ "A" },
+			{ "S" }, };
+
+	private static final String[][] NEVER_FINISHES = {
+			{ "S", "'a'" },
+			{ "S", "'b'", "X" },
+			{ "X", "'x'", "X" }, };
+
+	private static final String[][] EMPTY_BEFORE_EMPTY = {
+			{ "S", "A", "C", "'x'" },
+			{ "S", "B", "C", "'y'" },
+			{ "A" },
+			{ "B" },
+			{ "C" }, };
+
 	private final Class<? extends AbstractParserTables> tables;
 
 	ParserTablesTest(Class<? extends AbstractParserTables> tables) {
@@ -99,6 +124,7 @@ class ParserTablesTest {
 		assertEquals("", conflicts(EMPTY_BETWEEN_SAME_TERMINALS));
 		assertEquals("", conflicts(EMPTY_AT_START_OF_NONTERMINAL));
 		assertEquals("", conflicts(ENDS_IN_OWN_NONTERMINAL));
+		assertEquals("", conflicts(EMPTY_BEFORE_EMPTY));
 	}
 
 	@Test
@@ -107,6 +133,21 @@ class ParserTablesTest {
 
 		assertTrue(messages.contains("Wrong symbol: 'a'"), messages);
 		assertTrue(messages.contains("Expected was (one of): 'b'" + System.lineSeparator()), messages);
+	}
+
+	@Test
+	@Timeout(value = 5, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+	void endlessDerivation() throws Exception {
+		for (Result result : List.of(parse(BECOMES_ITSELF, "a"), parse(STARTS_WITH_EMPTY, "c"))) {
+			assertFalse(result.accepted());
+			assertTrue(result.messages().contains("ERROR: Endless derivation"), result.messages());
+		}
+	}
+
+	@Test
+	void nonterminalThatNeverFinishes() throws Exception {
+		assertEquals("WARNING: Nonterminals that can never finish: [X]", conflicts(NEVER_FINISHES));
+		assertTrue(parse(NEVER_FINISHES, "a").accepted());
 	}
 
 	private record Result(boolean accepted, String messages) {
