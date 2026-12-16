@@ -32,8 +32,8 @@ public class LRParserTables extends SLRParserTables {
 	 */
 	@Override
 	protected void init() throws ParserBuildException {
-		Nullable nullable = new Nullable(syntax, nonterminals);
-		firstSets = new FirstSets(syntax, nullable, nonterminals);
+		Nullable nullable = new Nullable(syntax);
+		firstSets = new FirstSets(syntax, nullable);
 
 		syntaxNodes = createStartNode(nullable, firstSets).build(syntax,
 				syntaxNodes, new Hashtable<>());

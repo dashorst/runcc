@@ -58,6 +58,10 @@ class FollowSets extends UniqueAggregatingHashtable<String, String> {
 		// nonterminal on the right side of all rules. If the nonterminal stands
 		// at last position, add the FOLLOW set of the left side of this rule.
 
+		// a nonterminal that nothing can follow has an empty set
+		for (int i = 0; i < syntax.size(); i++)
+			put(syntax.getRule(i).getNonterminal(), new ArrayList<>());
+
 		// loop across all syntax rules
 		for (int rulePos = 0; rulePos < syntax.size(); rulePos++) {
 			Rule rule = syntax.getRule(rulePos);
@@ -181,12 +185,6 @@ class FollowSets extends UniqueAggregatingHashtable<String, String> {
 
 	/** Test main */
 	public static void main(String[] args) {
-		List<String> nt = new ArrayList<>();
-		nt.add("S");
-		nt.add("T");
-		nt.add("F");
-		nt.add("L");
-
 		List<List<String>> sx = new ArrayList<>();
 
 		List<String> r = new ArrayList<>();
@@ -218,9 +216,9 @@ class FollowSets extends UniqueAggregatingHashtable<String, String> {
 
 		Syntax syntax = new Syntax(sx);
 		try {
-			Nullable nullAble = new Nullable(syntax, nt);
+			Nullable nullAble = new Nullable(syntax);
 			FollowSets f = new FollowSets(syntax, nullAble, new FirstSets(
-					syntax, nullAble, nt));
+					syntax, nullAble));
 			String s = "T";
 			System.err.println("FOLLOW(" + s + ") = " + f.get(s));
 		} catch (Exception e) {
