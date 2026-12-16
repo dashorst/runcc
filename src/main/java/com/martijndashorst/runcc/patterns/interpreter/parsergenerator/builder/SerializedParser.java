@@ -146,8 +146,7 @@ public class SerializedParser extends SerializedObject {
 																			// parser
 			ParserTables tables = tablesFactory.buildAndStoreParserTables(
 					parserType, parserSyntax, syntaxInput, baseName);
-			parser = new Parser(tables);
-			parser.setLexer(lexer);
+			parser = new Parser(tables, lexer);
 
 			if (PRODUCTION)
 				write(fileName, source, parser);
@@ -188,9 +187,8 @@ public class SerializedParser extends SerializedObject {
 					+ " millis");
 			lexer.setDebug(true);
 
-			lexer.setInput(fileToParse);
-			boolean ok = parser.parse(lexer);
-			System.err.println("Parsing result is " + ok);
+			parser.parse(fileToParse).orElseThrow();
+			System.err.println("Parsing succeeded");
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

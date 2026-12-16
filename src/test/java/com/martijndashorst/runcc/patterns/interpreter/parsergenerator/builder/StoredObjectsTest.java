@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Lexer;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParseResult.Parsed;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Parser;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.LexerBuilder;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.LexerException;
@@ -167,6 +168,6 @@ class StoredObjectsTest {
 	}
 
 	private static boolean accepts(Parser parser, String input) throws Exception {
-		return parser.parse((Object) input);
+		return parser.parse(input) instanceof Parsed;
 	}
 }

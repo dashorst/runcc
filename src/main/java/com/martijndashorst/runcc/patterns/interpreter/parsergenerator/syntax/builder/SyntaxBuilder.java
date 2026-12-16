@@ -60,7 +60,6 @@ public class SyntaxBuilder
 		
 		LexerBuilder builder = new LexerBuilder(separation.getLexerSyntax(), separation.getIgnoredSymbols());
 		Lexer lexer = builder.getLexer();
-		lexer.setInput(syntaxInput);
 		
 		// build the (hardcoded) BNF parser
 		
@@ -69,14 +68,18 @@ public class SyntaxBuilder
 		ParserTables parserTables = new SyntaxBuilderParserTables();
 		
 		// start the BNF parser with syntax input
-		Parser parser = new Parser(parserTables);
+		Parser parser = new Parser(parserTables, lexer);
 		initialNonterminals = new ArrayList<>(64);
-		boolean ok = parser.parse(lexer, new SyntaxBuilderSemantic(initialNonterminals));
-		if (ok == false)
-			throw new SyntaxException("Failed building Syntax from "+syntaxInput);
+		Object value;
+		try	{
+			value = parser.parse(syntaxInput, new SyntaxBuilderSemantic(initialNonterminals)).orElseThrow();
+		}
+		catch (ParseException e)	{
+			throw new SyntaxException(e);
+		}
 		
 		@SuppressWarnings("unchecked")	// parse results are Objects, SyntaxBuilderSemantic returns a List of rule Lists for "syntax"
-		List<List<Object>> result = (List<List<Object>>) parser.getResult();
+		List<List<Object>> result = (List<List<Object>>) value;
 		List<List<Object>> rules = new ArrayList<>();	// can not predict size
 		ArtificialRule.resolveArtificialRules(result, rules);
 		this.syntax = new Syntax(rules);

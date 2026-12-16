@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Stack;
@@ -24,20 +23,17 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Rul
  * LexerBuilder builder = new LexerBuilder(separation.getLexerSyntax(),
  * 		separation.getIgnoredSymbols());
  * Lexer lexer = builder.getLexer();
- * lexer.setInput(&quot;\tHello \r\n\tWorld\n&quot;);
  * ParserTables parserTables = new SLRParserTables(separation.getParserSyntax());
- * Parser parser = new Parser(parserTables);
- * parser.parse(lexer, new PrintSemantic());
+ * Parser parser = new Parser(parserTables, lexer);
+ * ParseResult result = parser.parse(&quot;\tHello \r\n\tWorld\n&quot;, new PrintSemantic());
  * </pre>
- * 
- * TODO: implement error recovery: method recover()
  * 
  * @author (c) 2000, Fritz Ritzberger
  */
 
 public class Parser implements Serializable {
-	private Lexer lexer;
-	private ParserTables tables;
+	private final Lexer lexer;
+	private final ParserTables tables;
 	private transient Semantic semantic;
 	protected Stack<Integer> stateStack = new Stack<>();
 	protected Stack<Object> valueStack = new Stack<>();
@@ -57,17 +53,13 @@ public class Parser implements Serializable {
 	 * 
 	 * @param tables
 	 *            ParserTables representing the syntax.
+	 * @param lexer
+	 *            Lexer that reads the input, gets the terminals of the syntax.
 	 */
-	public Parser(ParserTables tables) {
+	public Parser(ParserTables tables, Lexer lexer) {
 		this.tables = tables;
-	}
-
-	/**
-	 * Returns the parsing result built from Semantic call return values.
-	 * Retrievable after parsing.
-	 */
-	public Object getResult() {
-		return result;
+		this.lexer = lexer;
+		lexer.setTerminals(tables.getTerminals());
 	}
 
 	// /** Sets if SHIFT/REDUCE or REDUCE/REDUCE conflicts wil be shown on
@@ -76,50 +68,9 @@ public class Parser implements Serializable {
 	// this.showConflicts = showConflicts;
 	// }
 
-	/**
-	 * Sets the lexer to be used for parsing. The Lexer contains (or will
-	 * contain) the input to parse. The Parser calls <i>setTerminals()</i> on
-	 * this call.
-	 */
-	public void setLexer(Lexer lexer) {
-		boolean initLexer = (this.lexer != lexer); // look if passed lexer needs
-													// terminals
-		this.lexer = lexer;
-		clear(); // clear if reused
-		if (initLexer)
-			lexer.setTerminals(getParserTables().getTerminals()); // pass
-																	// terminals
-																	// to lexer
-	}
-
-	/**
-	 * Returns the lexer that was set to this parser, to call <i>setInput()</i>
-	 * to the lexer.
-	 */
+	/** Returns the lexer of this parser, for example to add a listener. */
 	public Lexer getLexer() {
 		return lexer;
-	}
-
-	/**
-	 * Sets the input to contained lexer, or throws IllegalStateException if no
-	 * lexer was set.
-	 */
-	public void setInput(Object input) throws IOException {
-		if (lexer == null)
-			throw new IllegalStateException(
-					"Can not set input when no lexer was defined!");
-		clear(); // clear if reused
-		lexer.setInput(input);
-	}
-
-	/** Sets the semantic to be applied to parsing results. */
-	public void setSemantic(Semantic semantic) {
-		this.semantic = semantic;
-	}
-
-	/** Returns the semantic that was set to this parser. */
-	public Semantic getSemantic() {
-		return semantic;
 	}
 
 	/** Returns current ParserTables. */
@@ -249,97 +200,43 @@ public class Parser implements Serializable {
 	// public parsing methods
 
 	/**
-	 * Parse the tokens returned from passed lexer. This call is for checking
-	 * correctness without semantics.
-	 * 
-	 * @param lexer
-	 *            the Lexer, loaded with input to scan.
-	 * @return true when input was syntactically correct.
-	 */
-	public boolean parse(Lexer lexer) throws IOException {
-		setLexer(lexer);
-		return parse();
-	}
-
-	/**
-	 * Parse the tokens returned from passed lexer. This call is for processing
-	 * input with semantics. At least <i>setLexer()</i> must have been called
-	 * before.
-	 * 
-	 * @param semantic
-	 *            the semantic to apply to parser results.
-	 * @return true when input was syntactically correct.
-	 */
-	public boolean parse(Semantic semantic) throws IOException {
-		if (lexer == null)
-			throw new IllegalStateException(
-					"No lexer was defined to scan input!");
-		setSemantic(semantic);
-		return parse();
-	}
-
-	/**
-	 * Parse the tokens returned from passed input. At least <i>setLexer()</i>
-	 * must have been called before.
+	 * Parse the input without a semantic, to check if it is correct.
 	 * 
 	 * @param input
-	 *            the input to parse, as File, InputStream, String, ....
-	 * @return true when input was syntactically correct.
+	 *            the input to parse, as File, InputStream, Reader, String or
+	 *            StringBuffer.
+	 * @return <i>Parsed</i> with null as value when the input is correct, else
+	 *         <i>Failed</i> with what is wrong.
 	 */
-	public boolean parse(Object input) throws IOException {
-		setInput(input);
-		return parse();
+	public ParseResult parse(Object input) throws IOException {
+		return parse(input, null);
 	}
 
 	/**
-	 * Parse the tokens returned from passed lexer. This call is for integrating
-	 * a semantic.
-	 * 
-	 * @param lexer
-	 *            Lexer containing the input to parse
-	 * @param semantic
-	 *            the semantic to apply to parser results.
-	 * @return true when input was syntactically correct.
-	 */
-	public boolean parse(Lexer lexer, Semantic semantic) throws IOException {
-		setLexer(lexer);
-		setSemantic(semantic);
-		return parse();
-	}
-
-	/**
-	 * Parse the tokens returned from passed lexer. This call is for integrating
-	 * a semantic.
-	 * 
-	 * @param input
-	 *            the input to parse, as File, InputStream, String, ....
-	 * @param semantic
-	 *            the semantic to apply to parser results.
-	 * @return true when input was syntactically correct.
-	 */
-	public boolean parse(Object input, Semantic semantic) throws IOException {
-		setInput(input);
-		setSemantic(semantic);
-		return parse();
-	}
-
-	/**
-	 * Start parsing after setting Lexer and optionally Semantic. At least
-	 * <i>setLexer()</i> must have been called before.
+	 * Parse the input and call the semantic for every rule that was recognized.
 	 * <p>
-	 * Init the parser, read first token, push state 0 and set action to SHIFT.
-	 * Loop while action is not ERROR or ACCEPT, and token symbol is not ERROR,
-	 * and top of stack is not ERROR. Within loop, get next action from
-	 * PARSE-ACTION table using current state and token symbol. When action
-	 * greater than zero, call reduce(), else when action is SHIFT, call
-	 * shift(). Stop when reducing repeats itself without reading input, which
-	 * is possible when the grammar has an endless derivation.
+	 * Init the parser, read first token and push state 0. Within loop, get next
+	 * action from PARSE-ACTION table using current state and token symbol. When
+	 * action greater than zero, call reduce(), else when action is SHIFT, call
+	 * shift(). Stop when the action is ACCEPT or ERROR, when the lexer does not
+	 * recognize the input, or when reducing repeats itself without reading
+	 * input, which is possible when the grammar has an endless derivation.
 	 * 
-	 * @return true when input was syntactically correct.
+	 * @param input
+	 *            the input to parse, as File, InputStream, Reader, String or
+	 *            StringBuffer.
+	 * @param semantic
+	 *            the semantic to apply to parser results, can be null.
+	 * @return <i>Parsed</i> with the value the semantic returned for the last
+	 *         rule when the input is correct, else <i>Failed</i> with what is
+	 *         wrong.
 	 */
-	public boolean parse() throws IOException {
+	public ParseResult parse(Object input, Semantic semantic) throws IOException {
+		clear();
+		lexer.setInput(input);
+		this.semantic = semantic;
+
 		stateStack.push(Integer.valueOf(0)); // push first state on stack
-		Integer action = ParserTables.SHIFT; // some allowed initial value
 		Token token = getNextToken(); // start reading input
 		if (DEBUG)
 			dump("initial token symbol >" + token.symbol + "<, text >"
@@ -348,38 +245,38 @@ public class Parser implements Serializable {
 		List<Top> tops = new ArrayList<>(); // since input was read
 		addTop(tops);
 
-		while (token.symbol != null && // lexer error
-				action.equals(ParserTables.ACCEPT) == false && // input accepted
-				action.equals(ParserTables.ERROR) == false && // parse-action
-																// table error
-				top().equals(ParserTables.ERROR) == false) // goto table error
-		{
-			action = getParserTables().getParseAction(top(), token.symbol);
+		while (true) {
+			if (token.symbol == null) // lexer error
+				return failed(ParseError.Kind.UNKNOWN_TEXT, token);
 
-			boolean pushed = true;
-			if (action.intValue() > 0) {
-				reduce(action);
-			} else if (action.equals(ParserTables.SHIFT)) {
+			Integer action = getParserTables().getParseAction(top(), token.symbol);
+
+			boolean accepted = action.equals(ParserTables.ACCEPT);
+			if (accepted && Token.isEpsilon(token))
+				return new ParseResult.Parsed(result);
+
+			if (accepted || action.equals(ParserTables.ERROR)) // text "EoI" is not the end of input
+				return failed(ParseError.Kind.UNEXPECTED_SYMBOL, token);
+
+			if (action.equals(ParserTables.SHIFT)) {
 				if (Token.isEpsilon(token) == false) // else nothing was read
 					tops.clear();
 				token = shift(token);
 			} else {
-				pushed = false;
+				reduce(action);
 			}
 
-			if (pushed && addTop(tops) == false) {
-				ensureOut().println("ERROR: Endless derivation, symbol: "
-						+ (Token.isEpsilon(token) ? "EOF" : token.symbol)
-						+ ", state " + top());
-				lexer.dump(out);
-				result = null;
-				return false;
-			}
-
-			action = recover(action, token); // recover if error
+			if (addTop(tops) == false)
+				return failed(ParseError.Kind.ENDLESS_DERIVATION, token);
 		}
+	}
 
-		return detectError(token, top(), action);
+	private ParseResult failed(ParseError.Kind kind, Token token) {
+		Map<String, Integer> actions = getParserTables().getExpected(top()); // null when nothing can follow
+		List<String> expected = kind == ParseError.Kind.ENDLESS_DERIVATION || actions == null ? List.of()
+				: actions.keySet().stream().sorted().toList();
+		String found = token.text == null ? "" : token.text.toString();
+		return new ParseResult.Failed(List.of(new ParseError(kind, token.range, found, expected)));
 	}
 
 	/** A state that was on top of the stack, when the stack had this size. */
@@ -411,83 +308,6 @@ public class Parser implements Serializable {
 		return true;
 	}
 
-	/**
-	 * Recover from error. Not implemented.
-	 * 
-	 * @param action
-	 *            current action from PARSE-ACTION table.
-	 * @param token
-	 *            recently received Token.
-	 * @return action to proceed with. Token.symbol may not be null and current
-	 *         state may not be ERROR after this call.
-	 */
-	protected Integer recover(Integer action, Token token) {
-		return action;
-	}
-
-	/**
-	 * Called after parse loop to determine if everything was OK.
-	 * 
-	 * @return true when action is ACCEPT, token.symbol is EPSILON, and state is
-	 *         not ERROR.
-	 */
-	protected boolean detectError(Token token, Integer state, Integer action) {
-		boolean ret = true;
-
-		if (token.symbol == null || action.equals(ParserTables.ERROR)) {
-			if (token.symbol == null)
-				ensureOut().println(
-						"ERROR: Unknown symbol: >" + token.text + "<, state "
-								+ state);
-			else
-				ensureOut().println(
-						"ERROR: Wrong symbol: "
-								+ (Token.isEpsilon(token) ? "EOF"
-										: token.symbol + ", text: >"
-												+ token.text + "<")
-								+ ", state " + state);
-
-			lexer.dump(out);
-
-			Map<String, Integer> h = getParserTables().getExpected(state);
-			if (h != null) {
-				ensureOut().print("Expected was (one of): ");
-
-				for (Iterator<String> it = h.keySet().iterator(); it.hasNext();) {
-					String s = it.next();
-					ensureOut().print(
-							(Token.isEpsilon(s) ? "EOF" : s)
-									+ (it.hasNext() ? ", " : ""));
-				}
-				ensureOut().println();
-			}
-
-			ret = false;
-		} else if (state.equals(ParserTables.ERROR)) { // ERROR lies on stack,
-														// from SHIFT
-			pop(1);
-			ensureOut().println(
-					"ERROR: found no possible follow state for " + top()
-							+ ", text >" + token.text + "<");
-			lexer.dump(out);
-			ret = false;
-		} else if (Token.isEpsilon(token) == false) {
-			ensureOut().println("ERROR: Input is not finished.");
-			lexer.dump(out);
-			ret = false;
-		} else if (action.equals(ParserTables.ACCEPT) == false) {
-			ensureOut().println(
-					"ERROR: Could not achieve ACCEPT. Symbol: " + token.symbol);
-			lexer.dump(out);
-			ret = false;
-		}
-
-		if (ret == false)
-			result = null;
-
-		return ret;
-	}
-
 	private void clear() {
 		stateStack.removeAllElements();
 		valueStack.removeAllElements();
@@ -495,8 +315,7 @@ public class Parser implements Serializable {
 		range = new Token.Range(null, null);
 		inputTokens = null;
 		result = null;
-		if (lexer != null)
-			lexer.clear();
+		lexer.clear();
 	}
 
 	private void dumpStack() {

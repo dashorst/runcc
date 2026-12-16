@@ -2,6 +2,7 @@ package com.martijndashorst.runcc.patterns.interpreter.parsergenerator.parsertab
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
@@ -13,7 +14,10 @@ import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Parser;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParseError;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParseResult;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParseResult.Failed;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParseResult.Parsed;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.builder.SerializedParser;
 
 /** Every kind of parser tables must accept the same language. */
@@ -69,7 +73,7 @@ class ParserTablesTest {
 	private static final String[][] NEVER_FINISHES = {
 			{ "S", "'a'" },
 			{ "S", "'b'", "X" },
-			{ "X", "'x'", "X" }, };
+			{ "X", "X", "'x'" }, };
 
 	private static final String[][] EMPTY_BEFORE_EMPTY = {
 			{ "S", "A", "C", "'x'" },
@@ -86,37 +90,37 @@ class ParserTablesTest {
 
 	@Test
 	void emptyNonterminalBetweenSameTerminals() throws Exception {
-		assertTrue(parse(EMPTY_BETWEEN_SAME_TERMINALS, "aa").accepted());
-		assertFalse(parse(EMPTY_BETWEEN_SAME_TERMINALS, "a").accepted());
-		assertFalse(parse(EMPTY_BETWEEN_SAME_TERMINALS, "aaa").accepted());
+		assertTrue(accepts(EMPTY_BETWEEN_SAME_TERMINALS, "aa"));
+		assertFalse(accepts(EMPTY_BETWEEN_SAME_TERMINALS, "a"));
+		assertFalse(accepts(EMPTY_BETWEEN_SAME_TERMINALS, "aaa"));
 	}
 
 	@Test
 	void emptyNonterminalAtStartOfPendingNonterminal() throws Exception {
-		assertTrue(parse(EMPTY_AT_START_OF_NONTERMINAL, "ax").accepted());
-		assertTrue(parse(EMPTY_AT_START_OF_NONTERMINAL, "acx").accepted());
-		assertFalse(parse(EMPTY_AT_START_OF_NONTERMINAL, "ac").accepted());
+		assertTrue(accepts(EMPTY_AT_START_OF_NONTERMINAL, "ax"));
+		assertTrue(accepts(EMPTY_AT_START_OF_NONTERMINAL, "acx"));
+		assertFalse(accepts(EMPTY_AT_START_OF_NONTERMINAL, "ac"));
 	}
 
 	@Test
 	void ruleEndsInItsOwnNonterminal() throws Exception {
-		assertTrue(parse(ENDS_IN_OWN_NONTERMINAL, "--1").accepted());
-		assertTrue(parse(ENDS_IN_OWN_NONTERMINAL, "-1+--1").accepted());
-		assertFalse(parse(ENDS_IN_OWN_NONTERMINAL, "1-").accepted());
+		assertTrue(accepts(ENDS_IN_OWN_NONTERMINAL, "--1"));
+		assertTrue(accepts(ENDS_IN_OWN_NONTERMINAL, "-1+--1"));
+		assertFalse(accepts(ENDS_IN_OWN_NONTERMINAL, "1-"));
 	}
 
 	@Test
 	void nonterminalsReferToEachOther() throws Exception {
-		assertTrue(parse(CALLS_OF_CALLS, "x()").accepted());
-		assertTrue(parse(CALLS_OF_CALLS, "nx()()").accepted());
-		assertFalse(parse(CALLS_OF_CALLS, "n").accepted());
+		assertTrue(accepts(CALLS_OF_CALLS, "x()"));
+		assertTrue(accepts(CALLS_OF_CALLS, "nx()()"));
+		assertFalse(accepts(CALLS_OF_CALLS, "n"));
 	}
 
 	@Test
 	@Timeout(value = 5, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
 	void incompleteInputAfterRepeatedOptionalPrefix() throws Exception {
-		assertTrue(parse(REPEATED_OPTIONAL_PREFIX, "mma").accepted());
-		assertFalse(parse(REPEATED_OPTIONAL_PREFIX, "m").accepted());
+		assertTrue(accepts(REPEATED_OPTIONAL_PREFIX, "mma"));
+		assertFalse(accepts(REPEATED_OPTIONAL_PREFIX, "m"));
 	}
 
 	@Test
@@ -129,36 +133,33 @@ class ParserTablesTest {
 
 	@Test
 	void errorNamesOnlyTerminalsThatCanFollow() throws Exception {
-		String messages = parse(WITHOUT_EMPTY, "aa").messages();
-
-		assertTrue(messages.contains("Wrong symbol: 'a'"), messages);
-		assertTrue(messages.contains("Expected was (one of): 'b'" + System.lineSeparator()), messages);
+		assertEquals(List.of("'b'"), error(WITHOUT_EMPTY, "aa").expected());
 	}
 
 	@Test
 	@Timeout(value = 5, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
 	void endlessDerivation() throws Exception {
-		for (Result result : List.of(parse(BECOMES_ITSELF, "a"), parse(STARTS_WITH_EMPTY, "c"))) {
-			assertFalse(result.accepted());
-			assertTrue(result.messages().contains("ERROR: Endless derivation"), result.messages());
-		}
+		assertEquals(ParseError.Kind.ENDLESS_DERIVATION, error(BECOMES_ITSELF, "a").kind());
+		assertEquals(ParseError.Kind.ENDLESS_DERIVATION, error(STARTS_WITH_EMPTY, "c").kind());
 	}
 
 	@Test
 	void nonterminalThatNeverFinishes() throws Exception {
 		assertEquals("WARNING: Nonterminals that can never finish: [X]", conflicts(NEVER_FINISHES));
-		assertTrue(parse(NEVER_FINISHES, "a").accepted());
+		assertTrue(accepts(NEVER_FINISHES, "a"));
+		assertEquals(List.of(), error(NEVER_FINISHES, "bx").expected());
 	}
 
-	private record Result(boolean accepted, String messages) {
+	private boolean accepts(String[][] rules, String input) throws Exception {
+		return parse(rules, input) instanceof Parsed;
 	}
 
-	private Result parse(String[][] rules, String input) throws Exception {
-		Parser parser = new SerializedParser(false).get(tables, rules);
-		ByteArrayOutputStream messages = new ByteArrayOutputStream();
-		parser.setPrintStream(new PrintStream(messages));
-		boolean accepted = parser.parse((Object) input);
-		return new Result(accepted, messages.toString());
+	private ParseError error(String[][] rules, String input) throws Exception {
+		return assertInstanceOf(Failed.class, parse(rules, input)).errors().getFirst();
+	}
+
+	private ParseResult parse(String[][] rules, String input) throws Exception {
+		return new SerializedParser(false).get(tables, rules).parse(input);
 	}
 
 	/** Conflicts are only reported on System.err. */

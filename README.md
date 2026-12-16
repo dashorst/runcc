@@ -138,8 +138,10 @@ I hope it will be 56.4 !
 	    public static void main(String [] args) throws Exception   {
 	        String input = args[0];   // define some arithmetic expressions on commandline
 	        Parser parser = new SerializedParser().get(rules, "Calculator");    // allocates a default lexer
-	        boolean ok = parser.parse(input, new Calculator());
-	        System.err.println("Parse return "+ok+", result: "+parser.getResult());
+	        switch (parser.parse(input, new Calculator()))    {
+	            case Parsed(Object value) -> System.err.println("Result: "+value);
+	            case Failed(List<ParseError> errors) -> errors.forEach(error -> System.err.println(error.message()));
+	        }
 	    }
 	}
 
@@ -241,7 +243,7 @@ be used for automatic list aggregation). The `fallback()` is overrideable
 
 The implemented semantic must be passed to the `Parser` for processing:
 
-	parser.parse(new MySemantic());
+	parser.parse(input, new MySemantic());
 
 For a sample look at the `HelloWorld` example.
 
@@ -287,7 +289,8 @@ Assuming you defined a mixed parser and lexer syntax:
     SyntaxSeparation separation = new SyntaxSeparation(syntax);   // takes off TOKEN and IGNORED
     LexerBuilder builder = new LexerBuilder(separation.getLexerSyntax(), separation.getIgnoredSymbols());
     Lexer lexer = builder.getLexer();
-    lexer.setInput("Very complicated text to analyze ...");
+
+The parser gives the input to this lexer, see below.
 
 Assuming you defined a pure lexer syntax (this is a complicated way, in fact
 you will use the lexer builder):
@@ -300,14 +303,30 @@ you will use the lexer builder):
 
 ### 5. Parse the input
 
-The lexer was loaded with the input to parse, it represents the input of the
-parser.
-
 When using a parser-lexer combination, create the parser and parse:
 
     ParserTables parserTables = new LALRParserTables(separation.getParserSyntax());
-    Parser parser = new Parser(parserTables);
-    parser.parse(lexer, new MySemantic());    // here the missed setTerminals() happens
+    Parser parser = new Parser(parserTables, lexer);    // here the missed setTerminals() happens
+    ParseResult result = parser.parse("Very complicated text to analyze ...", new MySemantic());
+
+The result is either `Parsed`, with the value your semantic returned for the
+last rule, or `Failed`, with a list of errors. The parser does not print
+errors. A `ParseError` contains what went wrong, the line and column, the text
+that was found and the symbols that were expected:
+
+    switch (result)    {
+        case Parsed(Object value) -> System.out.println(value);
+        case Failed(List<ParseError> errors) -> errors.forEach(error -> System.err.println(error.message()));
+        // Line 2, column 4: found "3", expected end of input or '+'
+    }
+
+When you prefer an exception, use `orElseThrow()`. It returns the value, or
+throws a `ParseException` that contains the errors:
+
+    Object value = parser.parse(input, new MySemantic()).orElseThrow();
+
+A wrong EBNF text gives a `SyntaxException` that contains the same kind of
+errors.
 
 When using a standalone lexer, you can lex using two different methods.
 
@@ -363,10 +382,10 @@ SLRParserTables, normally you need not define the ParserTables class).
          SyntaxSeparation separation = new SyntaxSeparation(new Syntax(syntax));
         // build the lexer from the lexer rules part
         LexerBuilder builder = new LexerBuilder(separation.getLexerSyntax(), separation.getIgnoredSymbols());
-        Lexer lexer = builder.getLexer("\tHello \r\n\tWorld\n");    // the text to parse
+        Lexer lexer = builder.getLexer();
         // build the parser from the parser rules part
-        Parser parser = new Parser(new SLRParserTables(separation.getParserSyntax()));
-        parser.parse(lexer, new PrintSemantic());
+        Parser parser = new Parser(new SLRParserTables(separation.getParserSyntax()), lexer);
+        parser.parse("\tHello \r\n\tWorld\n", new PrintSemantic()).orElseThrow();
     }
 
 To write this shorter and to speed up loading, a builder is used in
@@ -377,8 +396,7 @@ loads much faster at any further time.
         // build SLRParserTables, this is the simplest one, default is LALRParserTables
         Parser parser = new SerializedParser().get(SLRParserTables.class, syntax, "HelloWorld2");
         // generates "$HOME/.friware/parsers/HelloWorld2Parser.ser"
-        parser.setInput("\tHello \r\n\tWorld\n");    // there was a default Lexer provided
-        parser.parse(new PrintSemantic());
+        parser.parse("\tHello \r\n\tWorld\n", new PrintSemantic()).orElseThrow();    // there was a default Lexer provided
     }
 
 ### Lexer builder
@@ -441,7 +459,7 @@ You install the listener by following code:
 	    }
 	};
 	parser.getLexer().addTokenListener(tokenListener);
-	parser.parse(new SomeSemantic());
+	parser.parse(input, new SomeSemantic());
 
 ### Lexing without end-of-input
 
@@ -451,7 +469,8 @@ When you want to read some input that does not provide an end-of-input mark (EOF
 	Token token = getNextToken(someLexerSemantic);
 	if (token.symbol == null)
 	    System.out.println("error!");
-	System.out.println("Unread text starts at offset "+token.range.end.offset);
+	else
+	    System.out.println("Unread text starts at offset "+token.range.end.offset);
 
 Three kinds of ParserTables
 ---------------------------
@@ -902,7 +921,7 @@ Undone
 ------
 
 The parser (and the lexer) breaks at the first syntax error. No error recovery
-is implemented. Start implementing at Parser.recover().
+is implemented, so a failed parse always has one error.
 
 There is no "import" statement in the EBNF dialect. This would be useful for
 syntaxes that use other syntaxes, like DTD that uses XML. At the time such

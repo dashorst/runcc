@@ -3,8 +3,12 @@ package com.martijndashorst.runcc.patterns.interpreter.parsergenerator.examples;
 import java.io.FileReader;
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.util.List;
 
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Lexer;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParseError;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParseResult.Failed;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParseResult.Parsed;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Parser;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Token;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.builder.SerializedParser;
@@ -37,7 +41,7 @@ public class JavaParser {
 			 * new SyntaxBuilder(syntaxInput); Lexer lexer = builder.getLexer();
 			 * lexer.setDebug(true); ParserTables tables = new
 			 * LALRParserTables(builder.getParserSyntax()); Parser parser = new
-			 * Parser(tables); parser.setLexer(lexer);
+			 * Parser(tables, lexer);
 			 */
 
 			/* building serialized parser, takes 740 millis */
@@ -70,13 +74,15 @@ public class JavaParser {
 						.println("========================================================");
 				System.err.println("Parsing: " + fileToParse);
 
-				parser.setInput(parseInput); // set file input to lexer
-				boolean ok = parser.parse(new PrintSemantic()); // parse input
+				String result = switch (parser.parse(parseInput, new PrintSemantic())) {
+				case Parsed parsed -> "correct";
+				case Failed(List<ParseError> errors) -> errors.getFirst().message();
+				};
 
 				System.err
 						.println("========================================================");
 				System.err.println("Parsing result from " + fileToParse
-						+ " is: " + ok + ", parsing took "
+						+ " is: " + result + ", parsing took "
 						+ timer.getInterval() + " millis");
 			}
 		}

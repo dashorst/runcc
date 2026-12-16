@@ -16,6 +16,7 @@ import javax.tools.ToolProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParseResult.Parsed;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Parser;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParserTables;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Semantic;
@@ -52,17 +53,15 @@ class SourceGeneratorTest {
 	void semanticSkeleton() throws Exception {
 		Semantic generated = (Semantic) generate("semantic", "ExampleSemantic");
 
-		Parser parser = new Parser(new LALRParserTables(new SyntaxBuilder(GRAMMAR).getParserSyntax()));
-		parser.setLexer(new SerializedLexer(false).get(GRAMMAR));
-		assertTrue(parser.parse((Object) "-(x)", generated));
-		assertEquals("start(2)", parser.getResult());
+		Parser parser = new Parser(new LALRParserTables(new SyntaxBuilder(GRAMMAR).getParserSyntax()),
+				new SerializedLexer(false).get(GRAMMAR));
+		assertEquals(new Parsed("start(2)"), parser.parse("-(x)", generated));
 	}
 
 	private static List<String> reducedRules(ParserTables tables, String input) throws Exception {
 		List<String> rules = new ArrayList<>();
-		Parser parser = new Parser(tables);
-		parser.setLexer(new SerializedLexer(false).get(GRAMMAR));
-		rules.add("accepted " + parser.parse((Object) input, (rule, results, ranges) -> {
+		Parser parser = new Parser(tables, new SerializedLexer(false).get(GRAMMAR));
+		rules.add("result " + parser.parse(input, (rule, results, ranges) -> {
 			rules.add(rule.toString());
 			return null;
 		}));
