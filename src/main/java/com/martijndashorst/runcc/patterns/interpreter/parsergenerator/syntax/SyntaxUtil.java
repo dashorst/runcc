@@ -81,7 +81,7 @@ public abstract class SyntaxUtil {
 		return grammar;
 	}
 
-	/** Mask backslash and double quote by backslash. */
+	/** Mask backslash, double quote and line breaks by backslash. */
 	public static String maskQuoteAndBackslash(String s) {
 		StringBuffer sb = new StringBuffer(s.length());
 		for (int i = 0; i < s.length(); i++) {
@@ -89,10 +89,17 @@ public abstract class SyntaxUtil {
 			switch (c) {
 			case '"':
 			case '\\':
-				sb.append('\\');
+				sb.append('\\').append(c);
 				break;
+			case '\n':
+				sb.append("\\n");
+				break;
+			case '\r':
+				sb.append("\\r");
+				break;
+			default:
+				sb.append(c);
 			}
-			sb.append(c);
 		}
 		return sb.toString();
 	}

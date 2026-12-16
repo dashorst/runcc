@@ -214,7 +214,7 @@ public abstract class SourceGenerator {
 					if (idx > 0)
 						clsName = clsName.substring(0, idx);
 
-					String pkgName = f.getParent(); // make package name
+					String pkgName = f.toPath().normalize().toFile().getParent(); // make package name
 					if (pkgName != null) {
 						if (pkgName.endsWith(File.separator))
 							pkgName = pkgName

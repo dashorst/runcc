@@ -164,7 +164,7 @@ public class SemanticSkeletonGenerator {
 			List<String> argsUntilNow, int position) {
 		String s = SymbolToName.makeIdentifier(symbol, true);
 
-		if (argsUntilNow.indexOf(s) >= 0)
+		while (argsUntilNow.indexOf(s) >= 0)
 			s = s + position;
 
 		argsUntilNow.add(s);
