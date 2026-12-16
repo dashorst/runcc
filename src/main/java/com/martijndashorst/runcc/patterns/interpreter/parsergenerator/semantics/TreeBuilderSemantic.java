@@ -9,8 +9,8 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Rul
 /**
  * A semantic that builds a syntax tree model from a parser run. Every node of
  * the result tree contains the rule and the parsed token list. The result of
- * the parser run can be retrieved by <i>(TreeBuilderSemantic.Node)
- * parser.getResult()</i>.
+ * the parser run is the value of <i>Parsed</i>, a
+ * <i>TreeBuilderSemantic.Node</i>.
  * 
  * @author (c) 2002, Fritz Ritzberger
  */

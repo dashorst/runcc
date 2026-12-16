@@ -69,8 +69,8 @@ public class HowToOverrideLexerImpl {
 				{ Token.IGNORED, "`whitespaces`" }, };
 
 		Parser parser = builder.get(syntaxInput);
-		boolean ok = parser.parse("Hello World");
-		System.err.println("Parsing was " + ok);
+		parser.parse("Hello World").orElseThrow();
+		System.err.println("Parsing succeeded");
 	}
 
 }

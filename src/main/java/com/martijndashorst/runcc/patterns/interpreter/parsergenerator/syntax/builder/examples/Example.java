@@ -33,16 +33,12 @@ public class Example
 					? new InputStreamReader(Example.class.getResourceAsStream("SyntaxBuilder.syntax"))
 					: new InputStreamReader(new FileInputStream(args[0]));
 			Lexer lexer = builder.getLexer();
-			lexer.setInput(in);
 			lexer.setDebug(true);
 			Syntax parserSyntax = builder.getParserSyntax();
 			ParserTables parserTables = new LALRParserTables(parserSyntax);
-			Parser parser = new Parser(parserTables);
-			boolean ok = parser.parse(lexer);
-			if (ok == false)
-				throw new Exception("Failed parsing syntax specification text!");
-			else
-				System.out.println("SyntaxBuilder succeeded parsing its own syntax specification text!");
+			Parser parser = new Parser(parserTables, lexer);
+			parser.parse(in).orElseThrow();
+			System.out.println("SyntaxBuilder succeeded parsing its own syntax specification text!");
 		}
 		catch (Exception e)	{
 			e.printStackTrace();

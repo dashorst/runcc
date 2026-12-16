@@ -23,10 +23,8 @@ public class HelloWorldParser2 {
 		Parser parser = new SerializedParser().get(SLRParserTables.class,
 				syntax, "HelloWorld2"); // generates
 										// "$HOME/.friware/parsers/HelloWorld2Parser.ser"
-		parser.setInput("\tHello \r\n\tWorld\n"); // give the lexer some very
-													// complex input :-)
-		parser.parse(new PrintSemantic()); // start parsing with a
-											// print-semantic
+		// parse some very complex input :-) with a print-semantic
+		parser.parse("\tHello \r\n\tWorld\n", new PrintSemantic()).orElseThrow();
 	}
 
 }

@@ -1,5 +1,7 @@
 package com.martijndashorst.runcc.patterns.interpreter.parsergenerator;
 
+import java.io.Serializable;
+
 /**
  * Lexer-Parser communication struct. Utility methods defining EPSILON and
  * terminals. Definition of all global constants for parsergenerator packages.
@@ -69,7 +71,7 @@ public class Token {
 	 * Address stores input line number (1-n), column (0-n) and character/byte
 	 * offset (0-n).
 	 */
-	public static class Address implements Comparable<Address> {
+	public static class Address implements Comparable<Address>, Serializable {
 		/** The line number (1-n). */
 		public final int line;
 		/** The column number (0-n). */
@@ -109,7 +111,7 @@ public class Token {
 	}
 
 	/** Range stores start and end Address of a token. */
-	public static class Range implements Comparable<Range> {
+	public static class Range implements Comparable<Range>, Serializable {
 		/**
 		 * The start Address of this Token, pointing to the first
 		 * character/byte.

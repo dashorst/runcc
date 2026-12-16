@@ -77,7 +77,8 @@ public interface ParserTables {
 
 	/**
 	 * The keySet of returned Map contains all expected terminals for the
-	 * current state. These can be used as Lexer hints.
+	 * current state. These can be used as Lexer hints. Returns null when no
+	 * terminal can follow.
 	 */
 	public Map<String, Integer> getExpected(Integer state);
 
