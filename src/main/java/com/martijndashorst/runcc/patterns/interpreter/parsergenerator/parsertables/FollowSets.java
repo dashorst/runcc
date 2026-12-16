@@ -132,10 +132,7 @@ class FollowSets extends UniqueAggregatingHashtable<String, String> {
 			String nt = nonterms.get(i);
 
 			for (int j = 0; j < symbols.size(); j++) {
-				String s = symbols.get(j);
-
-				if (Nullable.isNull(s) == false) // do not add empty word
-					add(nt, s);
+				add(nt, symbols.get(j));
 			}
 		}
 	}
