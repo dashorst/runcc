@@ -271,14 +271,12 @@ class SLRSyntaxNode {
 	 * 
 	 * @param state
 	 *            the index of this state within list
-	 * @param firstSets
-	 *            all FIRST-sets of all nonterminals
 	 * @param followSets
 	 *            all FOLLOW-sets of all nonterminals
 	 * @return Hashtable with all terminals to handle, and their actions.
 	 */
 	public Hashtable<String, Integer> fillParseActionLine(int state,
-			FirstSets firstSets, FollowSets followSets) {
+			FollowSets followSets) {
 		// fill one row of PARSE-ACTION-table
 		Hashtable<String, Integer> h = new Hashtable<>(entries.size() * 10);
 
@@ -288,23 +286,10 @@ class SLRSyntaxNode {
 			String symbol = item.getPendingSymbol();
 
 			if (symbol != null) { // pointer not at end of rule, SHIFT
-				if (Token.isTerminal(symbol)) { // enter SHIFT at terminal
-												// symbol
-					// first-set of terminal is terminal
+				// nothing to do for a nonterminal, its rules are in this state too
+				if (Token.isTerminal(symbol)) {
 					setParseTableLine(state, h, item, ParserTables.SHIFT,
 							symbol);
-				} else { // put SHIFT at all terminals of FIRST-set
-					List<String> firstSet = getNontermShiftSymbols(firstSets,
-							item.getNonterminal());
-
-					if (firstSet != null) { // LALR will return null, SLR not
-											// null
-						for (int i = 0; i < firstSet.size(); i++) {
-							String terminal = firstSet.get(i);
-							setParseTableLine(state, h, item,
-									ParserTables.SHIFT, terminal);
-						}
-					}
 				}
 			} else { // pointer at end, REDUCE to rule number
 				for (Iterator<String> reduceSymbols = getReduceSymbols(
@@ -322,15 +307,6 @@ class SLRSyntaxNode {
 			}
 		}
 		return h;
-	}
-
-	/**
-	 * Returns all symbols for which SHIFT must be put into PARSE-ACTION table
-	 * for a nonterminal. For SLR this is the FIRST set of the nonterminal.
-	 */
-	protected List<String> getNontermShiftSymbols(FirstSets firstSets,
-			String nonterm) {
-		return firstSets.get(nonterm);
 	}
 
 	/**

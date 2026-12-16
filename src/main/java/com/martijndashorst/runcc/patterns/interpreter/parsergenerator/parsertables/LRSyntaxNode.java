@@ -97,16 +97,6 @@ class LRSyntaxNode extends SLRSyntaxNode {
 	}
 
 	/**
-	 * Returns all symbols for which SHIFT must be put into PARSE-ACTION table
-	 * for a nonterminal. For LR and LALR this returns null.
-	 */
-	@Override
-	protected List<String> getNontermShiftSymbols(FirstSets firstSets,
-			String nonterm) {
-		return null;
-	}
-
-	/**
 	 * Returns all symbols for which REDUCE must be put into PARSE-ACTION table.
 	 * For LR and LALR this returns the lookahead of the passed item.
 	 */
