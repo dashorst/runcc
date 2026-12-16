@@ -1,5 +1,6 @@
 package com.martijndashorst.runcc.patterns.interpreter.parsergenerator.builder;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Lexer;
@@ -159,7 +160,7 @@ public class SerializedLexer extends SerializedObject {
 		// of ignored tokens
 
 		TimeStopper ts = new TimeStopper();
-		LexerBuilder builder = newLexerBuilder(syntax, ignoredSymbols);
+		LexerBuilder builder = newLexerBuilder(syntax, new ArrayList<>(ignoredSymbols));
 		Lexer lexer = builder.getLexer();
 		lexer.setTerminals(tokenSymbols);
 		System.err.println("Lexer scratch construction took "
