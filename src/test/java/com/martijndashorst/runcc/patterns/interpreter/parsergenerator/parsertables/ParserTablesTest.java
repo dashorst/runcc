@@ -14,10 +14,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Parser;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.builder.SerializedParser;
 
-/** Every kind of parser tables must shift and reduce correctly in front of a nonterminal. */
+/** Every kind of parser tables must accept the same language. */
 @ParameterizedClass
 @ValueSource(classes = { SLRParserTables.class, LALRParserTables.class, LRParserTables.class })
-class EmptyNonterminalTest {
+class ParserTablesTest {
 	private static final String[][] EMPTY_BETWEEN_SAME_TERMINALS = {
 			{ "S", "'a'", "B", "'a'" },
 			{ "B" }, };
@@ -32,9 +32,15 @@ class EmptyNonterminalTest {
 			{ "S", "'a'", "B" },
 			{ "B", "'b'" }, };
 
+	private static final String[][] ENDS_IN_OWN_NONTERMINAL = {
+			{ "S", "F" },
+			{ "S", "S", "'+'", "F" },
+			{ "F", "'1'" },
+			{ "F", "'-'", "F" }, };
+
 	private final Class<? extends AbstractParserTables> tables;
 
-	EmptyNonterminalTest(Class<? extends AbstractParserTables> tables) {
+	ParserTablesTest(Class<? extends AbstractParserTables> tables) {
 		this.tables = tables;
 	}
 
@@ -53,9 +59,17 @@ class EmptyNonterminalTest {
 	}
 
 	@Test
+	void ruleEndsInItsOwnNonterminal() throws Exception {
+		assertTrue(parse(ENDS_IN_OWN_NONTERMINAL, "--1").accepted());
+		assertTrue(parse(ENDS_IN_OWN_NONTERMINAL, "-1+--1").accepted());
+		assertFalse(parse(ENDS_IN_OWN_NONTERMINAL, "1-").accepted());
+	}
+
+	@Test
 	void grammarsHaveNoConflicts() throws Exception {
 		assertEquals("", conflicts(EMPTY_BETWEEN_SAME_TERMINALS));
 		assertEquals("", conflicts(EMPTY_AT_START_OF_NONTERMINAL));
+		assertEquals("", conflicts(ENDS_IN_OWN_NONTERMINAL));
 	}
 
 	@Test

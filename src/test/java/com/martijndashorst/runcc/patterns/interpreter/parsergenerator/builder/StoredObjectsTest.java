@@ -9,6 +9,7 @@ import java.io.ObjectOutputStream;
 import java.io.StringReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -16,9 +17,12 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Lexer;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Parser;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.LexerBuilder;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.LexerException;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.parsertables.LALRParserTables;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.parsertables.SLRParserTables;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Syntax;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.SyntaxException;
 
 /** A stored object may only be used for the grammar and table type it was built from. */
 class StoredObjectsTest {
@@ -100,6 +104,32 @@ class StoredObjectsTest {
 		lexer = lexers.get(new String[][] { { "token", "`number`" } });
 		lexer.setInput("1");
 		assertEquals("`number`", lexer.getNextToken(null).symbol);
+	}
+
+	@Test
+	void ignoredSymbolsAreASublist() throws Exception {
+		List<String> symbols = new ArrayList<>(List.of("spaces", "other"));
+		String[][] rules = { { "spaces", "' '" }, { "num", "'1'" } };
+		List<Syntax> built = new ArrayList<>();
+		SerializedLexer lexers = new SerializedLexer() {
+			@Override
+			protected String makeFilePath(String fileName) {
+				return directory.resolve(fileName).toString();
+			}
+
+			@Override
+			protected LexerBuilder newLexerBuilder(Syntax syntax, List<String> ignoredSymbols) throws LexerException, SyntaxException {
+				built.add(syntax);
+				return super.newLexerBuilder(syntax, ignoredSymbols);
+			}
+		};
+		Lexer lexer = lexers.get(rules, "Sublist", List.of("`num`"), symbols.subList(0, 1));
+		lexers.get(rules, "Sublist", List.of("`num`"), symbols.subList(0, 1));
+		assertEquals(1, built.size());
+
+		symbols.set(0, "changed");
+		lexer.setInput(" 1");
+		assertEquals("`num`", lexer.getNextToken(null).symbol);
 	}
 
 	@Test
