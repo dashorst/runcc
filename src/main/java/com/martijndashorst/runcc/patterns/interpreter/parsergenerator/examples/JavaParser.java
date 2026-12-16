@@ -40,14 +40,6 @@ public class JavaParser {
 			 * Parser(tables); parser.setLexer(lexer);
 			 */
 
-			/*
-			 * building with precompiled tables, takes 1600 millis SyntaxBuilder
-			 * builder = new SyntaxBuilder(syntaxInput); Lexer lexer =
-			 * builder.getLexer(); ParserTables tables = new
-			 * CompiledTables().get(builder.getParserSyntax(), "Java"); Parser
-			 * parser = new Parser(tables); parser.setLexer(lexer);
-			 */
-
 			/* building serialized parser, takes 740 millis */
 			Parser parser = new SerializedParser().get(null, syntaxInput,
 					"Java");

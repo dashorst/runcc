@@ -9,7 +9,7 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.semantics.
  * Calculator for arithmetic expressions, showing the elegance of
  * ReflectSemantic.
  * <p>
- * Syntax: java fri.patterns.interpreter.parsergenerator.examples.Calculator
+ * Syntax: java com.martijndashorst.runcc.patterns.interpreter.parsergenerator.examples.Calculator
  * '(4+2.3) *(2 - -6) + 3*2'
  * 
  * @author Fritz Ritzberger
@@ -71,7 +71,7 @@ public class Calculator extends ReflectSemantic {
 	}
 
 	/**
-	 * SYNTAX: java fri.patterns.interpreter.parsergenerator.examples.Calculator
+	 * SYNTAX: java com.martijndashorst.runcc.patterns.interpreter.parsergenerator.examples.Calculator
 	 * '(4+2.3) *(2 - -6) + 3*2' ... 56.4.
 	 */
 	public static void main(String[] args) throws Exception {

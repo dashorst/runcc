@@ -152,7 +152,7 @@ public class SyntaxBuilder
 	public static void main(String [] args)	{
 		try	{
 			new LALRParserTables(new Syntax(SyntaxBuilderSemantic.syntax)).toSourceFile(
-					"fri.patterns.interpreter.parsergenerator.syntax.builder.SyntaxBuilderParserTables");
+					SyntaxBuilderParserTables.class.getName());
 		}
 		catch (Exception e)	{
 			e.printStackTrace();

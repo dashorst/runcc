@@ -21,7 +21,7 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.bui
  * </ul>
  * 
  * <pre>
- * 	SYNTAX: java fri.patterns.interpreter.parsergenerator.util.SyntaxChecker file.syntax [file.syntax ...]
+ * 	SYNTAX: java com.martijndashorst.runcc.patterns.interpreter.parsergenerator.util.SyntaxChecker file.syntax [file.syntax ...]
  * </pre>
  * 
  * @author (c) 2000, Fritz Ritzberger

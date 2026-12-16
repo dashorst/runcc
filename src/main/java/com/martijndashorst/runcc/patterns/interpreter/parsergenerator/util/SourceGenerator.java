@@ -29,7 +29,7 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.bui
  * </ul>
  * 
  * <pre>
- * 	SYNTAX: java fri.patterns.interpreter.parsergenerator.util.SourceGenerator [semantic|LALR|SLR|LR] file.syntax [file.syntax ...]
+ * 	SYNTAX: java com.martijndashorst.runcc.patterns.interpreter.parsergenerator.util.SourceGenerator [semantic|LALR|SLR|LR] file.syntax [file.syntax ...]
  * 			LALR|SLR|LR: Generates ParserTable implementation(s) of passed grammar file(s).
  * 			       else: Generates Syntax implementation(s) of passed grammar file(s).
  * 	CAUTION: Files MUST have relative pathes!
@@ -68,7 +68,7 @@ public abstract class SourceGenerator {
 		} else {
 			new File(dirName).mkdirs(); // ensure directory exists
 			FileWriter fw = new FileWriter(out);
-			new SemanticSkeletonGenerator(syntax, className, pkgName, fw);
+			new SemanticSkeletonGenerator(syntax, className + "Semantic", pkgName, fw);
 			System.err.println("Wrote semantic skeleton to file: " + out);
 		}
 	}
@@ -116,12 +116,10 @@ public abstract class SourceGenerator {
 		fwrite(" * DO NOT EDIT - Syntax generated from " + origClsName
 				+ ".syntax\n", f);
 		fwrite(" * at " + new Date() + "\n", f);
-		fwrite(" * by fri.patterns.interpreter.parsergenerator.util.SourceGenerator.\n",
-				f);
+		fwrite(" * by " + SourceGenerator.class.getName() + ".\n", f);
 		fwrite(" */\n\n", f);
 
-		fwrite("import fri.patterns.interpreter.parsergenerator.syntax.*;\n\n",
-				f);
+		fwrite("import " + Syntax.class.getPackageName() + ".*;\n\n", f);
 		fwrite("public final class " + className + " extends Syntax\n", f); // class
 																			// definition
 		fwrite("{\n", f);
@@ -134,7 +132,6 @@ public abstract class SourceGenerator {
 
 		fwrite("	public " + className + "()	{\n", f); // constructor
 		fwrite("		super(" + syntax.size() + ");\n\n", f);
-		fwrite("		Rule rule;\n", f);
 
 		for (int i = 0; i < syntax.size(); i++) {
 			Rule rule = syntax.getRule(i);
@@ -142,27 +139,25 @@ public abstract class SourceGenerator {
 			if (initialNonterminals.indexOf(nt) < 0) // have not been defined as
 														// String constant
 				nt = "\"" + nt + "\"";
-			fwrite("\n		rule = new Rule(" + nt + ", " + rule.rightSize()
-					+ ");	// " + i + "\n", f);
+			fwrite("		addRule(new Rule(new String[] { " + nt, f);
 
 			for (int j = 0; j < rule.rightSize(); j++) {
 				String rightSymbol = rule.getRightSymbol(j);
 				if (Token.isTerminal(rightSymbol))
-					fwrite("		rule.addRightSymbol(\""
+					fwrite(", \""
 							+ SyntaxUtil.maskQuoteAndBackslash(rightSymbol)
-							+ "\");\n", f);
+							+ "\"", f);
 				else if (initialNonterminals.indexOf(rightSymbol) >= 0) // have
 																		// been
 																		// defined
 																		// as
 																		// String
 																		// constants
-					fwrite("		rule.addRightSymbol(" + rightSymbol + ");\n", f);
+					fwrite(", " + rightSymbol, f);
 				else
-					fwrite("		rule.addRightSymbol(\"" + rightSymbol + "\");\n",
-							f);
+					fwrite(", \"" + rightSymbol + "\"", f);
 			}
-			fwrite("		addRule(rule);\n", f);
+			fwrite(" }));	// " + i + "\n", f);
 		}
 		fwrite("	}\n", f);
 		fwrite("}\n", f);
@@ -219,7 +214,7 @@ public abstract class SourceGenerator {
 					if (idx > 0)
 						clsName = clsName.substring(0, idx);
 
-					String pkgName = f.getParent(); // make package name
+					String pkgName = f.toPath().normalize().toFile().getParent(); // make package name
 					if (pkgName != null) {
 						if (pkgName.endsWith(File.separator))
 							pkgName = pkgName

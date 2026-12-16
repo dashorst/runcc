@@ -172,7 +172,7 @@ public class SerializedTables extends SerializedObject {
 	public static void main(String[] args) {
 		try {
 			File syntaxFile = new File(
-					"fri/patterns/interpreter/parsergenerator/syntax/builder/examples/SyntaxBuilder.syntax");
+					"com/martijndashorst/runcc/patterns/interpreter/parsergenerator/syntax/builder/examples/SyntaxBuilder.syntax");
 			Syntax syntax = new com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.builder.SyntaxBuilder(
 					syntaxFile).getParserSyntax();
 			com.martijndashorst.runcc.util.TimeStopper ts = new com.martijndashorst.runcc.util.TimeStopper();

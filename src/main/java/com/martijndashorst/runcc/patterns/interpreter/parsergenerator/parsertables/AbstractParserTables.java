@@ -10,9 +10,11 @@ import java.io.Writer;
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParserTables;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Token;
@@ -23,8 +25,8 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Syn
 /**
  * Base class for all parser tables. Default implementations.
  * <p>
- * Source generation method: <i>toSourceFile()</i>. Needed by
- * <i>CompiledTables</i>, used for buffering compiled table classes at runtime.
+ * Source generation method: <i>toSourceFile()</i>. Used by
+ * <i>SourceGenerator</i>.
  * <p>
  * Dump methods to print human readable table contents. Dumping does not work on
  * buffered table objects (needs scratch build by constructor).
@@ -136,7 +138,7 @@ public abstract class AbstractParserTables implements ParserTables,
 
 	/**
 	 * Factory to build precompiled parser tables, or construct them from
-	 * scratch. Used by <i>CompiledTables</i> and <i>SerializedTables</i>.
+	 * scratch. Used by <i>SerializedTables</i>.
 	 * 
 	 * @param parserType
 	 *            LALRParserTables, SLRParserTables, LRParserTables class.
@@ -295,6 +297,15 @@ public abstract class AbstractParserTables implements ParserTables,
 	 * @return fileName if File could be written, else null.
 	 */
 	public String toSourceFile(String parserClassName) throws IOException {
+		// the tables refer to rules by position, and the generated Syntax
+		// would ignore an equal rule and move all rules after it
+		Set<Rule> rules = new HashSet<>();
+		for (int i = 0; i < syntax.size(); i++)
+			if (rules.add(syntax.getRule(i)) == false)
+				throw new IllegalStateException(
+						"Can not generate source, rule is contained twice: "
+								+ syntax.getRule(i));
+
 		if (parserClassName.endsWith("ParserTables") == false)
 			parserClassName = parserClassName + "ParserTables";
 
@@ -322,12 +333,12 @@ public abstract class AbstractParserTables implements ParserTables,
 		}
 
 		fwrite("import java.util.*;\n");
-		fwrite("import fri.patterns.interpreter.parsergenerator.syntax.*;\n");
-		fwrite("import fri.patterns.interpreter.parsergenerator.parsertables.AbstractParserTables;\n\n");
+		fwrite("import " + Syntax.class.getPackageName() + ".*;\n");
+		fwrite("import " + AbstractParserTables.class.getName() + ";\n\n");
 		fwrite("/**\n");
 		fwrite(" * DO NOT EDIT - ParserTables generated\n");
 		fwrite(" * at " + new Date() + "\n");
-		fwrite(" * by fri.patterns.interpreter.parsergenerator.parsertables.AbstractParserTables.\n");
+		fwrite(" * by " + AbstractParserTables.class.getName() + ".\n");
 		fwrite(" */\n\n");
 		fwrite("public final class " + parserClassName
 				+ " extends AbstractParserTables\n");
@@ -337,16 +348,14 @@ public abstract class AbstractParserTables implements ParserTables,
 		fwrite("	public " + parserClassName + "()	{\n");
 
 		fwrite("		syntax = new Syntax(" + syntax.size() + ");\n");
-		fwrite("		Rule s;\n");
 		fwrite("\n");
 		for (int i = 0; i < syntax.size(); i++) {
 			Rule s = syntax.getRule(i);
-			fwrite("		syntax.addRule(s = new Rule(\"" + s.getNonterminal()
-					+ "\", " + s.rightSize() + "));	// rule " + i + "\n");
+			fwrite("		syntax.addRule(new Rule(new String[] { \""
+					+ s.getNonterminal() + "\"");
 			for (int j = 0; j < s.rightSize(); j++)
-				fwrite("		s.addRightSymbol(\"" + sub(s.getRightSymbol(j))
-						+ "\");\n");
-			fwrite("\n");
+				fwrite(", \"" + sub(s.getRightSymbol(j)) + "\"");
+			fwrite(" }));	// rule " + i + "\n");
 		}
 		fwrite("\n");
 
