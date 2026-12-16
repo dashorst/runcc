@@ -179,20 +179,6 @@ class FollowSets extends UniqueAggregatingHashtable<String, String> {
 		return newList;
 	}
 
-	/**
-	 * Overridden to check for equality of key and value: Exception is thrown
-	 * when so.
-	 */
-	@Override
-	public List<String> add(String key, String value) {
-		if (key.equals(value))
-			throw new IllegalArgumentException(
-					"Can not be FOLLOW of its own: key=" + key + ", value="
-							+ value);
-
-		return super.add(key, value);
-	}
-
 	/** Test main */
 	public static void main(String[] args) {
 		List<String> nt = new ArrayList<>();

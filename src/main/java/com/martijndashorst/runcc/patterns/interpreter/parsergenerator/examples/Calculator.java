@@ -23,8 +23,6 @@ public class Calculator extends ReflectSemantic {
 			{ "TERM", "TERM", "'*'", "FACTOR" }, //
 			{ "TERM", "TERM", "'/'", "FACTOR" }, //
 			{ "FACTOR", "`number`", }, //
-			// need LALRParserTables instead of SLRParserTables because of this
-			// rule
 			{ "FACTOR", "'-'", "FACTOR" }, //
 			{ "FACTOR", "'('", "EXPRESSION", "')'" }, //
 			{ Token.IGNORED, "`whitespaces`" }, };
