@@ -30,7 +30,7 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Syn
 
 class SLRSyntaxNode {
 	/** Contains all rule state entries. */
-	protected Hashtable entries = new Hashtable();
+	protected Hashtable<RuleStateItem, RuleStateItem> entries = new Hashtable<>();
 
 	private int kernels = 0;
 	private Integer hashCache = null;
@@ -67,7 +67,9 @@ class SLRSyntaxNode {
 	 *            empty hashtable for internal buffering.
 	 * @return the syntaxNodes list, now filled.
 	 */
-	public List build(Syntax syntax, List syntaxNodes, Hashtable kernels) {
+	public List<SLRSyntaxNode> build(Syntax syntax,
+			List<SLRSyntaxNode> syntaxNodes,
+			Hashtable<SLRSyntaxNode, Integer> kernels) {
 		// insert first rule as state item
 		RuleStateItem item = createRuleStateItem(0, syntax.getRule(0));
 		entries.put(item, item);
@@ -92,11 +94,11 @@ class SLRSyntaxNode {
 	 * @param syntax
 	 *            the grammar rules
 	 */
-	protected void generateSyntaxNodes(List syntaxNodes, Syntax syntax,
-			Hashtable kernels) {
+	protected void generateSyntaxNodes(List<SLRSyntaxNode> syntaxNodes,
+			Syntax syntax, Hashtable<SLRSyntaxNode, Integer> kernels) {
 		// newly appended nodes will be found and processed
 		for (int i = 0; i < syntaxNodes.size(); i++) {
-			SLRSyntaxNode node = (SLRSyntaxNode) syntaxNodes.get(i);
+			SLRSyntaxNode node = syntaxNodes.get(i);
 			node.generateSyntaxNodesFromItems(syntaxNodes, syntax, kernels);
 		}
 	}
@@ -110,37 +112,38 @@ class SLRSyntaxNode {
 	 * @param syntax
 	 *            the grammar rules
 	 */
-	protected void generateSyntaxNodesFromItems(List syntaxNodes,
-			Syntax syntax, Hashtable kernels) {
-		for (Enumeration e = entries.elements(); e.hasMoreElements();) {
-			RuleStateItem item = (RuleStateItem) e.nextElement();
+	protected void generateSyntaxNodesFromItems(
+			List<SLRSyntaxNode> syntaxNodes, Syntax syntax,
+			Hashtable<SLRSyntaxNode, Integer> kernels) {
+		for (Enumeration<RuleStateItem> e = entries.elements(); e.hasMoreElements();) {
+			RuleStateItem item = e.nextElement();
 			String pending = item.getPendingSymbol();
 
 			if (item.followNodeIndex < 0 && pending != null) { // further states
 																// are possible
 				// create a kernel item
 				SLRSyntaxNode node = createSyntaxNode();
-				List tmp = node.addShiftedItems(pending, entries); // get
+				List<Tuple> tmp = node.addShiftedItems(pending, entries); // get
 																	// entries
 																	// that have
 																	// been
 																	// taken
 
 				// look if it is already in list
-				Integer kernelIndex = (Integer) kernels.get(node);
+				Integer kernelIndex = kernels.get(node);
 				int index = kernelIndex != null ? kernelIndex.intValue() : -1;
 
 				// if not in list, add it, compute closure
 				if (index < 0) {
 					index = syntaxNodes.size();
-					kernels.put(node, new Integer(index));
+					kernels.put(node, Integer.valueOf(index));
 					syntaxNodes.add(node);
 					node.closure(syntax);
 				}
 
 				// link originator entries to new or found node
 				for (int i = 0; i < tmp.size(); i++) {
-					Tuple t = (Tuple) tmp.get(i);
+					Tuple t = tmp.get(i);
 					linkParentItemToChild(t.o1, index, syntaxNodes, t.o2);
 				}
 			}
@@ -163,10 +166,11 @@ class SLRSyntaxNode {
 	 * @return a Tuple list containing pairs of original and new item, the new
 	 *         item is the shifted one.
 	 */
-	protected List addShiftedItems(String symbol, Hashtable originatorEntries) {
-		List list = new ArrayList();
-		for (Enumeration e = originatorEntries.elements(); e.hasMoreElements();) {
-			RuleStateItem item = (RuleStateItem) e.nextElement();
+	protected List<Tuple> addShiftedItems(String symbol,
+			Hashtable<RuleStateItem, RuleStateItem> originatorEntries) {
+		List<Tuple> list = new ArrayList<>();
+		for (Enumeration<RuleStateItem> e = originatorEntries.elements(); e.hasMoreElements();) {
+			RuleStateItem item = e.nextElement();
 			String pending = item.getPendingSymbol();
 
 			if (pending != null && symbol.equals(pending)) {
@@ -187,7 +191,7 @@ class SLRSyntaxNode {
 	 * sparate protected method as LALR nodes do further work here.
 	 */
 	protected void linkParentItemToChild(RuleStateItem parent, int newIndex,
-			List syntaxNodes, RuleStateItem child) {
+			List<SLRSyntaxNode> syntaxNodes, RuleStateItem child) {
 		parent.followNodeIndex = newIndex;
 	}
 
@@ -200,13 +204,13 @@ class SLRSyntaxNode {
 	 */
 	protected void closure(Syntax syntax) {
 		// put Hashtable to List for sequential work
-		List todo = new ArrayList(entries.size() * 2);
-		for (Enumeration e = entries.elements(); e.hasMoreElements();)
+		List<RuleStateItem> todo = new ArrayList<>(entries.size() * 2);
+		for (Enumeration<RuleStateItem> e = entries.elements(); e.hasMoreElements();)
 			todo.add(e.nextElement());
 
 		// loop todo list and find every added new item
 		for (int i = 0; i < todo.size(); i++) {
-			RuleStateItem rsi = (RuleStateItem) todo.get(i);
+			RuleStateItem rsi = todo.get(i);
 			String nonterm = rsi.getPendingNonTerminal();
 			if (nonterm != null)
 				addRulesDerivingPendingNonTerminal(rsi, nonterm, syntax, todo);
@@ -219,7 +223,7 @@ class SLRSyntaxNode {
 	 * entries when not already in entries.
 	 */
 	protected void addRulesDerivingPendingNonTerminal(RuleStateItem item,
-			String nonterm, Syntax syntax, List todo) {
+			String nonterm, Syntax syntax, List<RuleStateItem> todo) {
 		// make the closure for one item:
 		// if pointer before a nonterminal, add all rules that derive it
 		for (int i = 0; i < syntax.size(); i++) {
@@ -244,18 +248,18 @@ class SLRSyntaxNode {
 	 * @return Hashtable with all terminals/nonterminals to handle, and their
 	 *         follower states.
 	 */
-	public Hashtable fillGotoLine(int state) {
-		Hashtable h = new Hashtable(entries.size() * 3 / 2); // load factor 0.75
+	public Hashtable<String, Integer> fillGotoLine(int state) {
+		Hashtable<String, Integer> h = new Hashtable<>(entries.size() * 3 / 2); // load factor 0.75
 
 		// fill one row of GOTO-table
-		for (Enumeration e = entries.elements(); e.hasMoreElements();) {
+		for (Enumeration<RuleStateItem> e = entries.elements(); e.hasMoreElements();) {
 			// store temporary
-			RuleStateItem item = (RuleStateItem) e.nextElement();
+			RuleStateItem item = e.nextElement();
 			String symbol = item.getPendingSymbol();
 
 			if (symbol != null) { // if pointer not at end of rule
 				// System.err.println("Regel-Zustand:	"+item);
-				setTableLine("GOTO", state, h, item, new Integer(
+				setTableLine("GOTO", state, h, item, Integer.valueOf(
 						item.followNodeIndex), symbol);
 			}
 		}
@@ -273,14 +277,14 @@ class SLRSyntaxNode {
 	 *            all FOLLOW-sets of all nonterminals
 	 * @return Hashtable with all terminals to handle, and their actions.
 	 */
-	public Hashtable fillParseActionLine(int state, FirstSets firstSets,
-			FollowSets followSets) {
+	public Hashtable<String, Integer> fillParseActionLine(int state,
+			FirstSets firstSets, FollowSets followSets) {
 		// fill one row of PARSE-ACTION-table
-		Hashtable h = new Hashtable(entries.size() * 10);
+		Hashtable<String, Integer> h = new Hashtable<>(entries.size() * 10);
 
-		for (Enumeration e = entries.elements(); e.hasMoreElements();) {
+		for (Enumeration<RuleStateItem> e = entries.elements(); e.hasMoreElements();) {
 			// store temporary
-			RuleStateItem item = (RuleStateItem) e.nextElement();
+			RuleStateItem item = e.nextElement();
 			String symbol = item.getPendingSymbol();
 
 			if (symbol != null) { // pointer not at end of rule, SHIFT
@@ -290,29 +294,29 @@ class SLRSyntaxNode {
 					setParseTableLine(state, h, item, ParserTables.SHIFT,
 							symbol);
 				} else { // put SHIFT at all terminals of FIRST-set
-					List firstSet = getNontermShiftSymbols(firstSets,
+					List<String> firstSet = getNontermShiftSymbols(firstSets,
 							item.getNonterminal());
 
 					if (firstSet != null) { // LALR will return null, SLR not
 											// null
 						for (int i = 0; i < firstSet.size(); i++) {
-							String terminal = (String) firstSet.get(i);
+							String terminal = firstSet.get(i);
 							setParseTableLine(state, h, item,
 									ParserTables.SHIFT, terminal);
 						}
 					}
 				}
 			} else { // pointer at end, REDUCE to rule number
-				for (Iterator reduceSymbols = getReduceSymbols(followSets, item); reduceSymbols
-						.hasNext();) {
-					String terminal = (String) reduceSymbols.next();
+				for (Iterator<String> reduceSymbols = getReduceSymbols(
+						followSets, item); reduceSymbols.hasNext();) {
+					String terminal = reduceSymbols.next();
 
 					if (item.ruleIndex == 0) // is startnode
 						setParseTableLine(state, h, item, ParserTables.ACCEPT,
 								terminal);
 					else
 						// ruleIndex > 0 means REDUCE
-						setParseTableLine(state, h, item, new Integer(
+						setParseTableLine(state, h, item, Integer.valueOf(
 								item.ruleIndex), terminal);
 				}
 			}
@@ -324,30 +328,31 @@ class SLRSyntaxNode {
 	 * Returns all symbols for which SHIFT must be put into PARSE-ACTION table
 	 * for a nonterminal. For SLR this is the FIRST set of the nonterminal.
 	 */
-	protected List getNontermShiftSymbols(FirstSets firstSets, String nonterm) {
-		return (List) firstSets.get(nonterm);
+	protected List<String> getNontermShiftSymbols(FirstSets firstSets,
+			String nonterm) {
+		return firstSets.get(nonterm);
 	}
 
 	/**
 	 * Returns all symbols for which REDUCE must be put into PARSE-ACTION table.
 	 * For SLR this is the FOLLOW set of the nonterminal.
 	 */
-	protected Iterator getReduceSymbols(FollowSets followSets,
+	protected Iterator<String> getReduceSymbols(FollowSets followSets,
 			RuleStateItem item) {
-		return ((List) followSets.get(item.getNonterminal())).iterator();
+		return followSets.get(item.getNonterminal()).iterator();
 	}
 
 	/**
 	 * Set a position in PARSE-ACTION table. This is the place where
 	 * SHIFT/REDUCE and REDUCE/REDUCE conflicts are solved.
 	 */
-	protected void setParseTableLine(int state, Hashtable line,
+	protected void setParseTableLine(int state, Hashtable<String, Integer> line,
 			RuleStateItem item, Integer action, String terminal) {
 		// set one action into a parse-table row and resolve conflicts
 
 		if (setTableLine("PARSE-ACTION", state, line, item, action, terminal) == false) {
 			// shift/reduce or reduce/reduce conflict
-			Object o = line.get(terminal);
+			Integer o = line.get(terminal);
 
 			if (action.equals(ParserTables.SHIFT)
 					|| o.equals(ParserTables.SHIFT)) {
@@ -359,7 +364,7 @@ class SLRSyntaxNode {
 				System.err
 						.println("WARNING: reduce/reduce conflict, rule with smaller index is preferred.");
 				// prefer rule with smaller index
-				if (((Integer) o).intValue() > action.intValue())
+				if (o.intValue() > action.intValue())
 					line.put(terminal, action);
 			}
 		}
@@ -371,10 +376,11 @@ class SLRSyntaxNode {
 	 * 
 	 * @return true when no conflict was detected
 	 */
-	protected boolean setTableLine(String table, int state, Hashtable line,
-			RuleStateItem item, Integer action, String terminal) {
+	protected boolean setTableLine(String table, int state,
+			Hashtable<String, Integer> line, RuleStateItem item,
+			Integer action, String terminal) {
 		// set one action into a table row and detect conflicts
-		Object o = line.get(terminal);
+		Integer o = line.get(terminal);
 		if (o == null) { // no conflict
 			line.put(terminal, action);
 		} else { // conflict?
@@ -395,7 +401,7 @@ class SLRSyntaxNode {
 		return true;
 	}
 
-	private String displayAction(Object action) {
+	private String displayAction(Integer action) {
 		if (action.equals(ParserTables.SHIFT))
 			return "SHIFT";
 		return "REDUCE(" + action.toString() + ")";
@@ -418,8 +424,8 @@ class SLRSyntaxNode {
 			return false;
 
 		// look if all entries are in the other node
-		for (Enumeration e = entries.elements(); e.hasMoreElements();) {
-			RuleStateItem item = (RuleStateItem) e.nextElement();
+		for (Enumeration<RuleStateItem> e = entries.elements(); e.hasMoreElements();) {
+			RuleStateItem item = e.nextElement();
 			// kernel items have pointer not at start
 			if (item.pointerPosition > 1
 					&& node.entries.containsKey(item) == false)
@@ -436,9 +442,9 @@ class SLRSyntaxNode {
 	public int hashCode() {
 		if (hashCache == null) {
 			int result = 0;
-			for (Enumeration e = entries.elements(); e.hasMoreElements();)
+			for (Enumeration<RuleStateItem> e = entries.elements(); e.hasMoreElements();)
 				result ^= e.nextElement().hashCode();
-			hashCache = new Integer(result);
+			hashCache = Integer.valueOf(result);
 		}
 		return hashCache.intValue();
 	}
@@ -448,12 +454,12 @@ class SLRSyntaxNode {
 	public String toString() {
 		StringBuffer sb = new StringBuffer();
 		// we want a sorted output of items, order by ruleIndex
-		List list = new ArrayList(entries.size());
-		for (Enumeration e = entries.elements(); e.hasMoreElements();) {
-			RuleStateItem rsi = (RuleStateItem) e.nextElement();
+		List<RuleStateItem> list = new ArrayList<>(entries.size());
+		for (Enumeration<RuleStateItem> e = entries.elements(); e.hasMoreElements();) {
+			RuleStateItem rsi = e.nextElement();
 			int index = -1;
 			for (int i = 0; index == -1 && i < list.size(); i++) {
-				RuleStateItem rsi1 = (RuleStateItem) list.get(i);
+				RuleStateItem rsi1 = list.get(i);
 				if (rsi1.ruleIndex > rsi.ruleIndex
 						|| rsi1.ruleIndex == rsi.ruleIndex
 						&& rsi.pointerPosition > 1)
@@ -560,7 +566,7 @@ class SLRSyntaxNode {
 		@Override
 		public int hashCode() {
 			if (hashCache == null)
-				hashCache = new Integer(ruleIndex * 13 + pointerPosition);
+				hashCache = Integer.valueOf(ruleIndex * 13 + pointerPosition);
 			return hashCache.intValue();
 		}
 

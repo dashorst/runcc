@@ -12,12 +12,12 @@ import java.util.List;
  */
 
 class InputText extends Input {
-	private int[] line; // current line buffer
+	private int[] line = new int[64]; // current line buffer
 	private int[] prevLine; // previous line buffer
 	private int prevLength;
 	private boolean wasCr = false; // flag if '\r' occured
 	private int column; // line position
-	private List lineLengths = new ArrayList(); // list of Integer containing
+	private List<Integer> lineLengths = new ArrayList<>(); // list of Integer containing
 												// line lengths including
 												// newline sequence
 	private int[] scanPoint;
@@ -40,8 +40,8 @@ class InputText extends Input {
 					// length
 					lineLengths.set(
 							lineLengths.size() - 1,
-							new Integer(((Integer) lineLengths.get(lineLengths
-									.size() - 1)).intValue() + 1));
+							Integer.valueOf(lineLengths.get(
+									lineLengths.size() - 1).intValue() + 1));
 			} else {
 				storeRead(i);
 			}
@@ -53,7 +53,7 @@ class InputText extends Input {
 	}
 
 	private void newLine() {
-		lineLengths.add(new Integer(column + 1)); // line length plus one for
+		lineLengths.add(Integer.valueOf(column + 1)); // line length plus one for
 													// the newline, will be
 													// adjusted when \r\n
 
@@ -66,9 +66,7 @@ class InputText extends Input {
 	}
 
 	private void storeRead(int i) {
-		if (line == null) { // allocate buffer
-			line = new int[64];
-		} else if (column == line.length) { // reallocate line buffer
+		if (column == line.length) { // reallocate line buffer
 			int[] old = line;
 			line = new int[old.length * 2];
 			System.arraycopy(old, 0, line, 0, old.length);
@@ -121,7 +119,7 @@ class InputText extends Input {
 
 		for (int i = lineLengths.size() - 1; i >= 0; i--) { // loop back all
 															// lines
-			int len = ((Integer) lineLengths.get(i)).intValue();
+			int len = lineLengths.get(i).intValue();
 			diff += len;
 			if (diff >= 0)
 				return scanPoint = new int[] { i + 1, diff };

@@ -40,8 +40,8 @@ public class SyntaxBuilder
 	private Syntax syntax;
 	private Syntax lexerSyntax, parserSyntax;
 	private Lexer lexer;
-	private List tokenSymbols, ignoredSymbols;
-	private List initialNonterminals;
+	private List<String> tokenSymbols, ignoredSymbols;
+	private List<String> initialNonterminals;
 	
 	/**
 		Parse a syntax specification text and process it to a <i>Syntax</i> object.
@@ -70,13 +70,14 @@ public class SyntaxBuilder
 		
 		// start the BNF parser with syntax input
 		Parser parser = new Parser(parserTables);
-		initialNonterminals = new ArrayList(64);
+		initialNonterminals = new ArrayList<>(64);
 		boolean ok = parser.parse(lexer, new SyntaxBuilderSemantic(initialNonterminals));
 		if (ok == false)
 			throw new SyntaxException("Failed building Syntax from "+syntaxInput);
 		
-		List result = (List) parser.getResult();	// must be a List, according to applied semantic
-		List rules = new ArrayList();	// can not predict size
+		@SuppressWarnings("unchecked")	// parse results are Objects, SyntaxBuilderSemantic returns a List of rule Lists for "syntax"
+		List<List<Object>> result = (List<List<Object>>) parser.getResult();
+		List<List<Object>> rules = new ArrayList<>();	// can not predict size
 		ArtificialRule.resolveArtificialRules(result, rules);
 		this.syntax = new Syntax(rules);
 		//System.err.println("Built result syntax:\n"+this.syntax);
@@ -132,7 +133,7 @@ public class SyntaxBuilder
 	 * Returns the list of initial nonterminals (before parenthesis and quantifiers get resolved).
 	 * This is for internal use in SourceGenerator.
 	 */
-	public List getInitialNonterminals()	{
+	public List<String> getInitialNonterminals()	{
 		return initialNonterminals;
 	}
 

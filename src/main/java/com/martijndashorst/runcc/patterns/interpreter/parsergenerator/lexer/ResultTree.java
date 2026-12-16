@@ -15,7 +15,7 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Rul
 
 public class ResultTree {
 	private Rule rule;
-	private List sequenceList;
+	private List<Object> sequenceList;
 	private Token.Range range;
 	private StringBuffer buffer;
 	private String stringResult;
@@ -107,9 +107,9 @@ public class ResultTree {
 		return this;
 	}
 
-	private List ensureSequenceList() {
+	private List<Object> ensureSequenceList() {
 		if (sequenceList == null)
-			sequenceList = new ArrayList(rule != null ? rule.rightSize() : 1);
+			sequenceList = new ArrayList<>(rule != null ? rule.rightSize() : 1);
 		return sequenceList;
 	}
 

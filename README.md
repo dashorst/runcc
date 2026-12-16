@@ -50,7 +50,7 @@ generated parser, the parts of the text can be processed by a semantic
 implementation. In short: a parser generator is a tool to create analyzers.
 
 RunCC is written in Java. No additional libraries (except JRE) are required.
-It needs Java 2 collections (does not run on JDK 1.1 or older).
+It needs JDK 25 or later.
 
 RunCC provides a bottom-up (LR) parser that can be SLR, LR or LALR. It
 provides a lexer that actually is a top-down (LL) parser and can read
@@ -213,7 +213,7 @@ Furthermore it is possible to use the Lexer standalone, then you must mark the n
 
 The Semantic interface defines one method that receives all callbacks during parsing:
 
-    doSemantic(Rule rule, List parseResult, List resultRanges)
+    Object doSemantic(Rule rule, List<Object> parseResult, List<Token.Range> resultRanges)
 
 The `parseResult` will contain ...
 

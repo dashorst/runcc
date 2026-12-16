@@ -3,6 +3,7 @@ package com.martijndashorst.runcc.patterns.interpreter.parsergenerator.semantics
 import java.util.List;
 
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Semantic;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Token;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Rule;
 
 /**
@@ -20,7 +21,8 @@ public class TreeBuilderSemantic implements Semantic {
 	 * values.
 	 */
 	@Override
-	public Object doSemantic(Rule rule, List inputTokens, List ranges) {
+	public Object doSemantic(Rule rule, List<Object> inputTokens,
+			List<Token.Range> ranges) {
 		return new Node(rule, inputTokens, ranges);
 	}
 
@@ -30,9 +32,11 @@ public class TreeBuilderSemantic implements Semantic {
 	 */
 	public static class Node {
 		private Rule rule;
-		private List inputTokens, ranges;
+		private List<Object> inputTokens;
+		private List<Token.Range> ranges;
 
-		public Node(Rule rule, List inputTokens, List ranges) {
+		public Node(Rule rule, List<Object> inputTokens,
+				List<Token.Range> ranges) {
 			this.rule = rule;
 			this.inputTokens = inputTokens;
 			this.ranges = ranges;
@@ -44,12 +48,12 @@ public class TreeBuilderSemantic implements Semantic {
 		}
 
 		/** Returns the instance token list. */
-		public List getInputTokens() {
+		public List<Object> getInputTokens() {
 			return inputTokens;
 		}
 
 		/** Returns the instance token line range list. */
-		public List getRanges() {
+		public List<Token.Range> getRanges() {
 			return ranges;
 		}
 

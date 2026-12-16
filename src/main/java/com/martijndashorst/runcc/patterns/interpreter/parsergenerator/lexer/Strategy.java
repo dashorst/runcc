@@ -3,6 +3,7 @@ package com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer;
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.Iterator;
@@ -51,9 +52,10 @@ import com.martijndashorst.runcc.util.collections.AggregatingHashtable;
 
 public class Strategy implements Serializable {
 	private boolean inited;
-	private AggregatingHashtable itemsWithStartChar = new AggregatingHashtable();
-	private List itemsWithoutStartChar = new ArrayList();
-	private AggregatingHashtable competitiveGroups = new AggregatingHashtable();
+	private AggregatingHashtable<Character, Item> itemsWithStartChar = new AggregatingHashtable<>();
+	private List<Item> itemsWithoutStartChar = new ArrayList<>();
+	// an empty list marks an item that has no competitors
+	private AggregatingHashtable<Item, Item> competitiveGroups = new AggregatingHashtable<>();
 	private boolean competeForLongestInput = true;
 
 	public void setCompeteForLongestInput(boolean competeForLongestInput) {
@@ -75,8 +77,8 @@ public class Strategy implements Serializable {
 
 	/** Returns true if the passed terminal is already in list. */
 	public boolean hasTerminal(String terminal) {
-		for (Enumeration e = new ItemEnumerator(); e.hasMoreElements();)
-			if (((Item) e.nextElement()).getSymbol().equals(terminal))
+		for (Enumeration<Item> e = new ItemEnumerator(); e.hasMoreElements();)
+			if (e.nextElement().getSymbol().equals(terminal))
 				return true;
 		return false;
 	}
@@ -85,7 +87,7 @@ public class Strategy implements Serializable {
 		Item item = new Item(symbol, cc);
 		Character c = item.consumer.getStartCharacter();
 		if (c != null)
-			itemsWithStartChar.put(c, item);
+			itemsWithStartChar.add(c, item);
 		else
 			itemsWithoutStartChar.add(item);
 	}
@@ -94,13 +96,13 @@ public class Strategy implements Serializable {
 	 * Liefert die Items, die dem uebergebenen Start-Zeichen entsprechen
 	 * wuerden.
 	 */
-	private List getItemsWithStartCharacter(int c) {
+	private List<Item> getItemsWithStartCharacter(int c) {
 		init();
-		return (List) itemsWithStartChar.get(new Character((char) c));
+		return itemsWithStartChar.get(Character.valueOf((char) c));
 	}
 
 	/** Liefert die Items, die kein bestimmtes Start-Zeichen definieren. */
-	private List getItemsWithoutStartCharacter() {
+	private List<Item> getItemsWithoutStartCharacter() {
 		init();
 		return itemsWithoutStartChar;
 	}
@@ -111,42 +113,35 @@ public class Strategy implements Serializable {
 		if (inited == false) {
 			inited = true;
 			// sort items with start character
-			for (Iterator it = itemsWithStartChar.entrySet().iterator(); it
-					.hasNext();) {
-				Map.Entry entry = (Map.Entry) it.next();
-				Collections.sort((List) entry.getValue());
-			}
+			for (List<Item> items : itemsWithStartChar.values())
+				Collections.sort(items);
 			// sort items without start character
 			Collections.sort(itemsWithoutStartChar);
 		}
 	}
 
-	private List initCompetitors(Item candidate) {
-		List competitors = (List) competitiveGroups.get(candidate);
+	private List<Item> initCompetitors(Item candidate) {
+		List<Item> competitors = competitiveGroups.get(candidate);
 		if (competitors != null) // already inited
-			if (competitors.get(0) instanceof Item) // valid competitor list
-				return competitors;
-			else
-				// was dummy object
-				return null;
+			return competitors.isEmpty() ? null : competitors;
 
-		for (Enumeration e = new ItemEnumerator(); e.hasMoreElements();) { // search
+		for (Enumeration<Item> e = new ItemEnumerator(); e.hasMoreElements();) { // search
 																			// a
 																			// competitor
 																			// among
 																			// all
 																			// items
-			Item item = (Item) e.nextElement();
+			Item item = e.nextElement();
 			if (item != candidate && item.consumer.overlaps(candidate.consumer)) {
 				// System.err.println("Found competitive consumers: candidate = "+candidate.consumer+", competitor = "+item.consumer);
-				competitiveGroups.put(candidate, item);
+				competitiveGroups.add(candidate, item);
 			}
 		}
 
-		competitors = (List) competitiveGroups.get(candidate);
+		competitors = competitiveGroups.get(candidate);
 		if (competitors == null) // no competitors were found, mark candidate
-									// with dummy object
-			competitiveGroups.put(candidate, new Byte((byte) 0));
+									// with empty list
+			competitiveGroups.put(candidate, new ArrayList<>());
 
 		return competitors;
 	}
@@ -162,18 +157,19 @@ public class Strategy implements Serializable {
 	 * @param expectedTokenSymbols
 	 *            expected token symbols (in key enumeration), can be null
 	 */
-	public Item consume(InputText input, int lookahead, Map expectedTokenSymbols)
-			throws IOException {
+	public Item consume(InputText input, int lookahead,
+			Map<String, ?> expectedTokenSymbols) throws IOException {
 		// try all scan-items by sort order, indexed ones first
-		List[] allItems = new List[] { getItemsWithStartCharacter(lookahead),
-				getItemsWithoutStartCharacter() };
+		List<List<Item>> allItems = Arrays.asList(
+				getItemsWithStartCharacter(lookahead),
+				getItemsWithoutStartCharacter());
 
-		for (int j = 0; j < allItems.length; j++) {
-			List items = allItems[j];
+		for (int j = 0; j < allItems.size(); j++) {
+			List<Item> items = allItems.get(j);
 
 			if (items != null) {
 				for (int i = 0; i < items.size(); i++) {
-					Item item = (Item) items.get(i);
+					Item item = items.get(i);
 
 					if (expectedTokenSymbols == null
 							|| expectedTokenSymbols.get(item.getSymbol()) != null) {
@@ -184,7 +180,7 @@ public class Strategy implements Serializable {
 
 						if (result != null) { // consumer succeeded
 							if (competeForLongestInput) {
-								List competitors = initCompetitors(item);
+								List<Item> competitors = initCompetitors(item);
 								if (competitors != null) {
 									int bestMark = input.getMark();
 									input.setMark(startMark);
@@ -212,12 +208,12 @@ public class Strategy implements Serializable {
 	// loop competitive group of passed Item (if existent), return given Item or
 	// an Item that scans longer
 	private Item checkCompetitiveGroups(ResultTree result, Item item,
-			InputText input, List competitors, int bestMark,
-			Map expectedTokenSymbols) throws IOException {
+			InputText input, List<Item> competitors, int bestMark,
+			Map<String, ?> expectedTokenSymbols) throws IOException {
 		int max = bestMark - input.getMark();
 
 		for (int i = 0; i < competitors.size(); i++) {
-			Item competitor = (Item) competitors.get(i);
+			Item competitor = competitors.get(i);
 
 			// let take part only if no expected symbols or is in expected
 			// symbols
@@ -253,9 +249,7 @@ public class Strategy implements Serializable {
 		init();
 		StringBuffer sb = new StringBuffer();
 		sb.append("  Indexed list is: " + itemsWithStartChar.size() + "\n");
-		for (Iterator it = itemsWithStartChar.entrySet().iterator(); it
-				.hasNext();) {
-			Map.Entry entry = (Map.Entry) it.next();
+		for (Map.Entry<Character, List<Item>> entry : itemsWithStartChar.entrySet()) {
 			sb.append("    " + entry.getKey() + "	->	" + entry.getValue()
 					+ "\n");
 		}
@@ -272,7 +266,7 @@ public class Strategy implements Serializable {
 	 * their relevance. They encapsulate a consumer, its token symbol and the
 	 * consumed lexer result.
 	 */
-	public static class Item implements Comparable, Serializable {
+	public static class Item implements Comparable<Item>, Serializable {
 		private String symbol;
 		private Consumer consumer;
 		private transient ResultTree result;
@@ -325,9 +319,9 @@ public class Strategy implements Serializable {
 		 * equal, "terminals" are preferred.
 		 */
 		@Override
-		public int compareTo(Object o) {
+		public int compareTo(Item o) {
 			Consumer cc1 = consumer;
-			Consumer cc2 = ((Item) o).consumer;
+			Consumer cc2 = o.consumer;
 			int i;
 			if ((i = cc1.compareTo(cc2)) != 0)
 				return i;
@@ -348,13 +342,13 @@ public class Strategy implements Serializable {
 	}
 
 	// enumeration over all strategy items (toplevel consumers)
-	private class ItemEnumerator implements Enumeration {
-		private Iterator it, it1, it2;
+	private class ItemEnumerator implements Enumeration<Item> {
+		private Iterator<List<Item>> it;
+		private Iterator<Item> it1, it2;
 
 		public ItemEnumerator() {
-			it = itemsWithStartChar.entrySet().iterator();
-			it1 = it.hasNext() ? ((List) ((Map.Entry) it.next()).getValue())
-					.iterator() : null;
+			it = itemsWithStartChar.values().iterator();
+			it1 = it.hasNext() ? it.next().iterator() : null;
 			it2 = itemsWithoutStartChar.iterator();
 		}
 
@@ -365,13 +359,12 @@ public class Strategy implements Serializable {
 		}
 
 		@Override
-		public Object nextElement() {
+		public Item nextElement() {
 			if (it1 != null)
 				if (it1.hasNext())
 					return it1.next();
 				else if (it.hasNext())
-					return (it1 = ((List) ((Map.Entry) it.next()).getValue())
-							.iterator()).next();
+					return (it1 = it.next().iterator()).next();
 
 			if (it2.hasNext())
 				return it2.next();

@@ -30,11 +30,11 @@ public interface Semantic {
 	 *            the rule, every Object is a return of an underlying
 	 *            doSemantic() call.
 	 * @param resultRanges
-	 *            all line ranges for parseResults elements. Cast elements to
-	 *            Token.Range to get the start and end position of every Object
-	 *            in parseResult List.
+	 *            all line ranges for parseResults elements, holding the start
+	 *            and end position of every Object in parseResult List.
 	 * @return some result to be pushed on value stack by the Parser, or null.
 	 */
-	public Object doSemantic(Rule rule, List parseResults, List resultRanges);
+	public Object doSemantic(Rule rule, List<Object> parseResults,
+			List<Token.Range> resultRanges);
 
 }

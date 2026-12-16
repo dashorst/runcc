@@ -140,13 +140,13 @@ public class SyntaxSeparation
 
 		// Get out all scanner rules from parser syntax, recursively
 		this.lexerSyntax = new Syntax(tokenSymbols.size() + ignoredSymbols.size());
-		Hashtable [] varr = new Hashtable [] { tokenSymbols, ignoredSymbols };
+		List<Hashtable<String, String>> varr = Arrays.asList(tokenSymbols, ignoredSymbols);
 		
-		for (int j = 0; j < varr.length; j++)	{	// loop token and ignored lists
-			Hashtable symbols = varr[j];
+		for (int j = 0; j < varr.size(); j++)	{	// loop token and ignored lists
+			Hashtable<String, String> symbols = varr.get(j);
 			
-			for (Enumeration e = symbols.keys(); e.hasMoreElements(); )	{
-				String nonterm = (String)e.nextElement();
+			for (Enumeration<String> e = symbols.keys(); e.hasMoreElements(); )	{
+				String nonterm = e.nextElement();
 				
 				getRulesUnderSymbol(nonterm, syntax, lexerSyntax, deleteIndexes);
 				
@@ -227,13 +227,13 @@ public class SyntaxSeparation
 		else	// no declared tokens and no parser syntax remained
 		if (tokensWereDeclared == false)	{	// find top level lexer rules and put them into token list marked with `backquotes`
 			if (DEBUG) System.err.println("INFO: No tokens were defined, lexer specification without parser rules, "+lexerSyntax.size()+" lexer rules.");
-			List startRules = lexerSyntax.findStartRules();
+			List<Rule> startRules = lexerSyntax.findStartRules();
 			
 			if (startRules.size() > 0)	{
 				this.tokenSymbols = new ArrayList<String>(startRules.size());	// allocate new list only if there were start rules
 				
 				for (int i = 0; i < startRules.size(); i++)	{
-					String symbol = Token.COMMAND_QUOTE + ((Rule) startRules.get(i)).getNonterminal() + Token.COMMAND_QUOTE;
+					String symbol = Token.COMMAND_QUOTE + startRules.get(i).getNonterminal() + Token.COMMAND_QUOTE;
 					if (this.tokenSymbols.indexOf(symbol) < 0)	// add unique
 						this.tokenSymbols.add(symbol);
 				}

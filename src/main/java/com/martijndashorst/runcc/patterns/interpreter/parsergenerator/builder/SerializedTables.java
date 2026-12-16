@@ -103,8 +103,9 @@ public class SerializedTables extends SerializedObject {
 	 * @return deserialized ParserTables, or one built from scratch that gets
 	 *         written to filesystem.
 	 */
-	public AbstractParserTables get(Class parserType, Object syntaxInput,
-			String baseName) throws Exception {
+	public AbstractParserTables get(
+			Class<? extends AbstractParserTables> parserType,
+			Object syntaxInput, String baseName) throws Exception {
 		AbstractParserTables parserTables = readParserTables(syntaxInput,
 				baseName);
 		if (parserTables == null)
@@ -127,7 +128,8 @@ public class SerializedTables extends SerializedObject {
 		return null;
 	}
 
-	public AbstractParserTables buildAndStoreParserTables(Class parserType,
+	public AbstractParserTables buildAndStoreParserTables(
+			Class<? extends AbstractParserTables> parserType,
 			Syntax parserSyntax, Object syntaxInput, String baseName)
 			throws Exception {
 		if (parserType == null)

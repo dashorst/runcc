@@ -24,7 +24,7 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Syn
  */
 
 public class SLRParserTables extends AbstractParserTables {
-	protected transient List syntaxNodes = new ArrayList();
+	protected transient List<SLRSyntaxNode> syntaxNodes = new ArrayList<>();
 	protected transient FirstSets firstSets;
 	protected transient FollowSets followSets;
 
@@ -41,7 +41,7 @@ public class SLRParserTables extends AbstractParserTables {
 	/** Builds SLR bottom-up parser tables. */
 	protected void init() throws ParserBuildException {
 		syntaxNodes = new SLRSyntaxNode().build(syntax, syntaxNodes,
-				new Hashtable());
+				new Hashtable<>());
 
 		gotoTable = generateGoto(syntaxNodes);
 
@@ -56,7 +56,7 @@ public class SLRParserTables extends AbstractParserTables {
 	// Inserts a default rule pointing to the first rule when none found.
 	private Syntax addStartSymbol(Syntax syntax) throws ParserBuildException {
 		String startSym = null;
-		List startRules = syntax.findStartRules();
+		List<Rule> startRules = syntax.findStartRules();
 
 		if (startRules.size() <= 0) { // no toplevel rule
 			// throw new
@@ -71,7 +71,7 @@ public class SLRParserTables extends AbstractParserTables {
 															// rules have the
 															// same nonterminal
 															// on left side
-				Rule r = (Rule) startRules.get(i);
+				Rule r = startRules.get(i);
 				String nt = r.getNonterminal();
 
 				if (startSym == null)
@@ -82,7 +82,7 @@ public class SLRParserTables extends AbstractParserTables {
 									+ startRules);
 			}
 		} else { // exactly one toplevel rule found
-			startSym = ((Rule) startRules.get(0)).getNonterminal();
+			startSym = startRules.get(0).getNonterminal();
 		}
 
 		Rule start = new Rule("<START>", 1);
@@ -96,7 +96,7 @@ public class SLRParserTables extends AbstractParserTables {
 	 * Returns all symbols (terminals and nonterminals). Builds lists. Called
 	 * only once on construction.
 	 */
-	protected List getAllSymbols() throws ParserBuildException {
+	protected List<String> getAllSymbols() throws ParserBuildException {
 		// collect nonterminals unique
 		for (int i = 0; i < syntax.size(); i++) {
 			Rule rule = syntax.getRule(i);
@@ -158,16 +158,18 @@ public class SLRParserTables extends AbstractParserTables {
 	}
 
 	/** Creates GOTO table of follow states. */
-	protected List generateGoto(List syntaxNodes) {
+	protected List<Map<String, Integer>> generateGoto(
+			List<SLRSyntaxNode> syntaxNodes) {
 		// System.err.println("got "+syntaxNodes.size()+" states");
-		this.gotoTable = new ArrayList(syntaxNodes.size());
+		this.gotoTable = new ArrayList<>(syntaxNodes.size());
 
-		Map hash = new Hashtable(syntaxNodes.size());
+		Map<Map<String, Integer>, Integer> hash = new Hashtable<>(
+				syntaxNodes.size());
 
 		for (int i = 0; i < syntaxNodes.size(); i++) {
-			SLRSyntaxNode node = (SLRSyntaxNode) syntaxNodes.get(i);
+			SLRSyntaxNode node = syntaxNodes.get(i);
 
-			Map h = node.fillGotoLine(i);
+			Map<String, Integer> h = node.fillGotoLine(i);
 
 			if (h.size() <= 0)
 				gotoTable.add(null);
@@ -181,15 +183,17 @@ public class SLRParserTables extends AbstractParserTables {
 	/**
 	 * Erzeugen der Parse-Action-Tabelle fuer shift/reduce Aktionen.
 	 */
-	protected List generateParseAction(List syntaxNodes) {
-		this.parseTable = new ArrayList(syntaxNodes.size());
+	protected List<Map<String, Integer>> generateParseAction(
+			List<SLRSyntaxNode> syntaxNodes) {
+		this.parseTable = new ArrayList<>(syntaxNodes.size());
 
-		Map hash = new Hashtable(syntaxNodes.size());
+		Map<Map<String, Integer>, Integer> hash = new Hashtable<>(
+				syntaxNodes.size());
 
 		for (int i = 0; i < syntaxNodes.size(); i++) {
-			SLRSyntaxNode node = (SLRSyntaxNode) syntaxNodes.get(i);
+			SLRSyntaxNode node = syntaxNodes.get(i);
 
-			Map h = node.fillParseActionLine(i, firstSets, followSets);
+			Map<String, Integer> h = node.fillParseActionLine(i, firstSets, followSets);
 
 			if (h.size() <= 0)
 				parseTable.add(null);
@@ -205,11 +209,13 @@ public class SLRParserTables extends AbstractParserTables {
 	 * 
 	 * @return identical line Zeile, or passed line when not found.
 	 */
-	protected void insertTableLine(int i, Map line, List table, Map hash) {
-		Integer itg = (Integer) hash.get(line);
+	protected void insertTableLine(int i, Map<String, Integer> line,
+			List<Map<String, Integer>> table,
+			Map<Map<String, Integer>, Integer> hash) {
+		Integer itg = hash.get(line);
 		if (itg == null) {
 			table.add(line);
-			hash.put(line, new Integer(i));
+			hash.put(line, Integer.valueOf(i));
 		} else {
 			table.add(table.get(itg.intValue()));
 		}
@@ -253,7 +259,7 @@ public class SLRParserTables extends AbstractParserTables {
 	public void dumpSyntaxNodes(PrintStream out) {
 		if (syntaxNodes != null) {
 			for (int i = 0; i < syntaxNodes.size(); i++)
-				dumpSyntaxNode(i, (SLRSyntaxNode) syntaxNodes.get(i), out);
+				dumpSyntaxNode(i, syntaxNodes.get(i), out);
 			out.println();
 		}
 	}
@@ -273,9 +279,10 @@ public class SLRParserTables extends AbstractParserTables {
 			dumpSet("FOLLOW", followSets, out);
 	}
 
-	public void dumpSet(String header, Map set, PrintStream out) {
-		for (Iterator it = set.keySet().iterator(); it.hasNext();) {
-			String nonterm = (String) it.next();
+	public void dumpSet(String header, Map<String, List<String>> set,
+			PrintStream out) {
+		for (Iterator<String> it = set.keySet().iterator(); it.hasNext();) {
+			String nonterm = it.next();
 			out.println(header + "(" + nonterm + ") = " + set.get(nonterm));
 		}
 		out.println();

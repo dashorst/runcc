@@ -36,7 +36,7 @@ public class LRParserTables extends SLRParserTables {
 		firstSets = new FirstSets(syntax, nullable, nonterminals);
 
 		syntaxNodes = createStartNode(nullable, firstSets).build(syntax,
-				syntaxNodes, new Hashtable());
+				syntaxNodes, new Hashtable<>());
 
 		gotoTable = generateGoto(syntaxNodes);
 

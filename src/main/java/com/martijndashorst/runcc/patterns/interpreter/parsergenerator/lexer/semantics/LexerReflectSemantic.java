@@ -27,7 +27,7 @@ public abstract class LexerReflectSemantic implements LexerSemantic
 	 */
 	public void ruleEvaluated(Rule rule, ResultTree resultTree)	{
 		try	{
-			Method m = getClass().getMethod(rule.getNonterminal(), new Class[] { ResultTree.class });
+			Method m = getClass().getMethod(rule.getNonterminal(), new Class<?>[] { ResultTree.class });
 			m.setAccessible(true);
 			m.invoke(this, new Object[] { resultTree });
 		}
@@ -40,13 +40,13 @@ public abstract class LexerReflectSemantic implements LexerSemantic
 	 * Provides the Set of wanted nonterminal Strings by searching for
 	 * public void methods with (String, Token.Range) arguments.
 	 */
-	public Set getWantedNonterminals() {
+	public Set<String> getWantedNonterminals() {
 		Method [] methods = getClass().getMethods();
-		Set set = new HashSet(methods.length);
+		Set<String> set = new HashSet<>(methods.length);
 
 		for (int i = 0; i < methods.length; i++)	{
 			Method m = methods[i];
-			Class [] argClasses = m.getParameterTypes();
+			Class<?> [] argClasses = m.getParameterTypes();
 
 			if (m.getReturnType().equals(void.class) && argClasses.length == 1 && argClasses[0].equals(ResultTree.class))	{
 				String name = m.getName();
@@ -59,7 +59,7 @@ public abstract class LexerReflectSemantic implements LexerSemantic
 	/**
 	 * Returns null as getWantedNonterminals() is provided.
 	 */
-	public Set getIgnoredNonterminals() {
+	public Set<String> getIgnoredNonterminals() {
 		return null;
 	}
 

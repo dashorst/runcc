@@ -103,8 +103,9 @@ public class CompiledTables {
 	 * @return ParserTables object, or object built from scratch that gets
 	 *         compiled into current directory.
 	 */
-	public AbstractParserTables get(Class parserType, Object syntaxInput,
-			String className) throws Exception {
+	public AbstractParserTables get(
+			Class<? extends AbstractParserTables> parserType,
+			Object syntaxInput, String className) throws Exception {
 		if (className == null)
 			className = SerializedObject.baseNameFromSyntax(syntaxInput);
 
@@ -114,7 +115,8 @@ public class CompiledTables {
 
 		if (DEVELOPMENT == false) {
 			try {
-				Class cls = Class.forName(className);
+				Class<? extends AbstractParserTables> cls = Class.forName(
+						className).asSubclass(AbstractParserTables.class);
 				parserTables = AbstractParserTables.construct(cls, null);
 			} catch (Exception e) { // class is not present
 				System.err
@@ -155,10 +157,10 @@ public class CompiledTables {
 			System.err.println("compiling source: " + javaCompiler + " "
 					+ javaFile);
 
-			Class cls = Class.forName(javaCompiler);
+			Class<?> cls = Class.forName(javaCompiler);
 			Object compiler = cls.newInstance();
 			Method method = cls.getMethod("compile",
-					new Class[] { String[].class });
+					new Class<?>[] { String[].class });
 			String[] args = new String[] {
 					"-classpath",
 					"." + System.getProperty("path.separator")

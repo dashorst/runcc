@@ -28,7 +28,7 @@ import com.martijndashorst.runcc.util.collections.UniqueAggregatingHashtable;
  * @author (c) 2000, Fritz Ritzberger
  */
 
-class FollowSets extends UniqueAggregatingHashtable {
+class FollowSets extends UniqueAggregatingHashtable<String, String> {
 	/**
 	 * Calculate FOLLOW-sets for all nonterminals contained in passed syntax.
 	 * The FOLLOW sets will then be Lists within a Map that provides the
@@ -65,11 +65,11 @@ class FollowSets extends UniqueAggregatingHashtable {
 
 			if (rulePos == 0) { // START node, FOLLOW of start node is always
 								// epsilon
-				put(nonterm, Token.EPSILON);
+				add(nonterm, Token.EPSILON);
 				// first rule is made programmatically, add Epsilon to FOLLOW
-				put(rule.getRightSymbol(0), Token.EPSILON);
+				add(rule.getRightSymbol(0), Token.EPSILON);
 			} else {
-				List nonterms = new ArrayList(); // collect receiving
+				List<String> nonterms = new ArrayList<>(); // collect receiving
 													// nonterminals
 
 				for (int i = 0; i < rule.rightSize(); i++) {
@@ -80,12 +80,12 @@ class FollowSets extends UniqueAggregatingHashtable {
 												// first element)
 						// add symbol to FOLLOW sets of all nonterminals in
 						// local list
-						List l;
+						List<String> l;
 						if (isTerminal) {
-							l = new ArrayList();
+							l = new ArrayList<>();
 							l.add(symbol); // terminal goes to FOLLOW set
 						} else {
-							l = (List) firstSets.get(symbol); // FIRST(symbol)
+							l = firstSets.get(symbol); // FIRST(symbol)
 																// goes to
 																// FOLLOW set
 						}
@@ -113,7 +113,7 @@ class FollowSets extends UniqueAggregatingHashtable {
 						if (i == rule.rightSize() - 1) { // at end
 							// add left side of rule to FOLLOW sets of all
 							// collected nonterminals
-							List l = new ArrayList();
+							List<String> l = new ArrayList<>();
 							l.add(nonterm);
 							addToAllFollowSets(nonterms, l);
 						}
@@ -123,15 +123,15 @@ class FollowSets extends UniqueAggregatingHashtable {
 		} // end for, loop across rules
 	}
 
-	private void addToAllFollowSets(List nonterms, List symbols) {
+	private void addToAllFollowSets(List<String> nonterms, List<String> symbols) {
 		for (int i = 0; i < nonterms.size(); i++) {
-			String nt = (String) nonterms.get(i);
+			String nt = nonterms.get(i);
 
 			for (int j = 0; j < symbols.size(); j++) {
-				String s = (String) symbols.get(j);
+				String s = symbols.get(j);
 
 				if (Nullable.isNull(s) == false) // do not add empty word
-					put(nt, s);
+					add(nt, s);
 			}
 		}
 	}
@@ -139,31 +139,31 @@ class FollowSets extends UniqueAggregatingHashtable {
 	private void resolveSets() throws ParserBuildException {
 		// Make plain lists of mixed reference lists: all nonterminals are
 		// resolved to their terminal lists
-		for (Enumeration e = keys(); e.hasMoreElements();) {
-			String key = (String) e.nextElement();
+		for (Enumeration<String> e = keys(); e.hasMoreElements();) {
+			String key = e.nextElement();
 			// System.err.println("nonterminal "+key+" = "+get(key));
-			List newList = resolveSetSymbol(key, new Hashtable());
-			replace(key, newList);
+			List<String> newList = resolveSetSymbol(key, new Hashtable<>());
+			put(key, newList);
 		}
 	}
 
-	private List resolveSetSymbol(String nonterm, Map done)
-			throws ParserBuildException {
+	private List<String> resolveSetSymbol(String nonterm,
+			Map<String, String> done) throws ParserBuildException {
 		if (done.get(nonterm) != null)
 			return null;
 		done.put(nonterm, nonterm); // avoid endless loops
 
-		List values = (List) get(nonterm);
-		List newList = new ArrayList(values.size() * 2);
+		List<String> values = get(nonterm);
+		List<String> newList = new ArrayList<>(values.size() * 2);
 
 		for (int j = 0; j < values.size(); j++) {
-			String symbol = (String) values.get(j);
+			String symbol = values.get(j);
 
 			if (Token.isTerminal(symbol) == false) { // resolve nonterminal
 				try {
-					List l = resolveSetSymbol(symbol, done);
+					List<String> l = resolveSetSymbol(symbol, done);
 					for (int i = 0; l != null && i < l.size(); i++) {
-						String s = (String) l.get(i);
+						String s = l.get(i);
 						if (newList.indexOf(s) < 0)
 							newList.add(s);
 					}
@@ -184,48 +184,48 @@ class FollowSets extends UniqueAggregatingHashtable {
 	 * when so.
 	 */
 	@Override
-	public Object put(Object key, Object value) {
+	public List<String> add(String key, String value) {
 		if (key.equals(value))
 			throw new IllegalArgumentException(
 					"Can not be FOLLOW of its own: key=" + key + ", value="
 							+ value);
 
-		return super.put(key, value);
+		return super.add(key, value);
 	}
 
 	/** Test main */
 	public static void main(String[] args) {
-		List nt = new ArrayList();
+		List<String> nt = new ArrayList<>();
 		nt.add("S");
 		nt.add("T");
 		nt.add("F");
 		nt.add("L");
 
-		List sx = new ArrayList();
+		List<List<String>> sx = new ArrayList<>();
 
-		List r = new ArrayList();
+		List<String> r = new ArrayList<>();
 		r.add("S");
 		r.add("E");
 		sx.add(r);
 
-		r = new ArrayList();
+		r = new ArrayList<>();
 		r.add("E");
 		r.add("T");
 		r.add("'*'");
 		r.add("F");
 		sx.add(r);
 
-		r = new ArrayList();
+		r = new ArrayList<>();
 		r.add("E");
 		r.add("T");
 		sx.add(r);
 
-		r = new ArrayList();
+		r = new ArrayList<>();
 		r.add("T");
 		r.add("F");
 		sx.add(r);
 
-		r = new ArrayList();
+		r = new ArrayList<>();
 		r.add("F");
 		r.add("'1'");
 		sx.add(r);

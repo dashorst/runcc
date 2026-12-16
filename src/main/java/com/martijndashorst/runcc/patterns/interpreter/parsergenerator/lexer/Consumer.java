@@ -23,7 +23,7 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Rul
  * @author (c) 2002, Fritz Ritzberger
  */
 
-class Consumer implements Comparable<Consumer>, Serializable {
+public class Consumer implements Comparable<Consumer>, Serializable {
 	private static final long serialVersionUID = 1L;
 	private List<Object> sequence = new ArrayList<Object>();
 	private List<Object> constraints;
@@ -107,7 +107,6 @@ class Consumer implements Comparable<Consumer>, Serializable {
 	}
 
 	/** Resolve all references to real consumers after build. */
-	@SuppressWarnings("unchecked")
 	public void resolveConsumerReferences(Map<String, Consumer> charConsumers,
 			Map<Consumer, Consumer> doneList) throws LexerException {
 		if (doneList.get(this) != null)
@@ -199,7 +198,7 @@ class Consumer implements Comparable<Consumer>, Serializable {
 		else if (o instanceof CharacterSet)
 			return null;
 		else
-			return new Character(((String) o).charAt(0));
+			return Character.valueOf(((String) o).charAt(0));
 	}
 
 	/**

@@ -37,9 +37,9 @@ public class Calculator extends ReflectSemantic {
 
 	public Object EXPRESSION(Object EXPRESSION, Object operator, Object TERM) {
 		if (operator.equals("+"))
-			return new Double(((Double) EXPRESSION).doubleValue()
+			return Double.valueOf(((Double) EXPRESSION).doubleValue()
 					+ ((Double) TERM).doubleValue());
-		return new Double(((Double) EXPRESSION).doubleValue()
+		return Double.valueOf(((Double) EXPRESSION).doubleValue()
 				- ((Double) TERM).doubleValue());
 	}
 
@@ -51,9 +51,9 @@ public class Calculator extends ReflectSemantic {
 
 	public Object TERM(Object TERM, Object operator, Object FACTOR) {
 		if (operator.equals("*"))
-			return new Double(((Double) TERM).doubleValue()
+			return Double.valueOf(((Double) TERM).doubleValue()
 					* ((Double) FACTOR).doubleValue());
-		return new Double(((Double) TERM).doubleValue()
+		return Double.valueOf(((Double) TERM).doubleValue()
 				/ ((Double) FACTOR).doubleValue());
 	}
 
@@ -62,7 +62,7 @@ public class Calculator extends ReflectSemantic {
 	}
 
 	public Object FACTOR(Object minus, Object FACTOR) {
-		return new Double(-((Double) FACTOR).doubleValue());
+		return Double.valueOf(-((Double) FACTOR).doubleValue());
 	}
 
 	public Object FACTOR(Object leftParenthesis, Object EXPRESSION,

@@ -47,13 +47,16 @@ class LALRSyntaxNode extends LRSyntaxNode {
 
 	/** Calls super. After build lookaheads get propagated. */
 	@Override
-	public List build(Syntax syntax, List syntaxNodes, Hashtable kernels) {
+	public List<SLRSyntaxNode> build(Syntax syntax,
+			List<SLRSyntaxNode> syntaxNodes,
+			Hashtable<SLRSyntaxNode, Integer> kernels) {
 		syntaxNodes = super.build(syntax, syntaxNodes, kernels);
 
 		// propagate lookaheads
 		for (int i = 0; i < syntaxNodes.size(); i++) {
 			LALRSyntaxNode node = (LALRSyntaxNode) syntaxNodes.get(i);
-			for (Enumeration e = node.entries.elements(); e.hasMoreElements();) {
+			for (Enumeration<RuleStateItem> e = node.entries.elements(); e
+					.hasMoreElements();) {
 				LALRRuleStateItem item = (LALRRuleStateItem) e.nextElement();
 				item.propagateLookaheads(null);
 			}
@@ -68,13 +71,13 @@ class LALRSyntaxNode extends LRSyntaxNode {
 	 */
 	@Override
 	protected void addRulesDerivingPendingNonTerminal(RuleStateItem itm,
-			String nonterm, Syntax syntax, List newItems) {
+			String nonterm, Syntax syntax, List<RuleStateItem> newItems) {
 		// make the closure for one item:
 		// if pointer before a nonterminal, add all rules that derive it
 
 		LALRRuleStateItem item = (LALRRuleStateItem) itm;
 		boolean needsPropagation = false;
-		List lookahead = null;
+		List<String> lookahead = null;
 
 		for (int i = 0; i < syntax.size(); i++) {
 			Rule rule = syntax.getRule(i);
@@ -99,7 +102,7 @@ class LALRSyntaxNode extends LRSyntaxNode {
 					// its lookahead to the new items (has nullable nonterms
 					// until end)
 					needsPropagation = item.calculateLookahead(
-							lookahead = new ArrayList(), nullable, firstSets);
+							lookahead = new ArrayList<>(), nullable, firstSets);
 
 				rsi.addLookahead(lookahead.iterator()); // merge lookaheads
 
@@ -115,7 +118,7 @@ class LALRSyntaxNode extends LRSyntaxNode {
 	 */
 	@Override
 	protected void linkParentItemToChild(RuleStateItem parent, int newIndex,
-			List syntaxNodes, RuleStateItem child) {
+			List<SLRSyntaxNode> syntaxNodes, RuleStateItem child) {
 		LALRRuleStateItem pnt = (LALRRuleStateItem) parent;
 		pnt.followNodeIndex = newIndex;
 
@@ -134,7 +137,7 @@ class LALRSyntaxNode extends LRSyntaxNode {
 	 */
 	protected class LALRRuleStateItem extends LRRuleStateItem {
 		boolean needsPropagation = false;
-		Stack propagateItems = new Stack();
+		Stack<LALRRuleStateItem> propagateItems = new Stack<>();
 
 		public LALRRuleStateItem(int ruleIndex, Rule rule) {
 			super(ruleIndex, rule);
@@ -151,13 +154,13 @@ class LALRSyntaxNode extends LRSyntaxNode {
 		}
 
 		/** Add an item that need lookahead propagation by this one. */
-		void addPropagate(RuleStateItem item) {
+		void addPropagate(LALRRuleStateItem item) {
 			propagateItems.push(item);
 			needsPropagation = true;
 		}
 
 		/** Accept incoming lookahead and propagate the own lookahead. */
-		void propagateLookaheads(Iterator originatorLookahead) {
+		void propagateLookaheads(Iterator<String> originatorLookahead) {
 			boolean change = false;
 
 			// / return when if nothing to propagate
@@ -174,8 +177,7 @@ class LALRSyntaxNode extends LRSyntaxNode {
 				needsPropagation = false;
 
 				for (int i = 0; i < propagateItems.size(); i++) {
-					LALRRuleStateItem item = (LALRRuleStateItem) propagateItems
-							.get(i);
+					LALRRuleStateItem item = propagateItems.get(i);
 					item.propagateLookaheads(lookahead.keySet().iterator());
 				}
 			}
@@ -193,7 +195,7 @@ class LALRSyntaxNode extends LRSyntaxNode {
 		@Override
 		public int hashCode() {
 			if (hashCache == null)
-				hashCache = new Integer(ruleIndex * 13 + pointerPosition);
+				hashCache = Integer.valueOf(ruleIndex * 13 + pointerPosition);
 			return hashCache.intValue();
 		}
 

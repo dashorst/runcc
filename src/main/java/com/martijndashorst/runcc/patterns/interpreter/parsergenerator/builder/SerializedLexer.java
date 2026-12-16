@@ -107,8 +107,8 @@ public class SerializedLexer extends SerializedObject {
 	 * @return deserialized Lexer, or one built from scratch that gets written
 	 *         to filesystem.
 	 */
-	public Lexer get(Object syntaxInput, String baseName, List tokenSymbols,
-			List ignoredSymbols) throws Exception {
+	public Lexer get(Object syntaxInput, String baseName, List<String> tokenSymbols,
+			List<String> ignoredSymbols) throws Exception {
 		Lexer lexer = readLexer(syntaxInput, baseName);
 		if (lexer == null)
 			lexer = buildAndStoreLexer(syntaxInput, baseName, tokenSymbols,
@@ -150,7 +150,7 @@ public class SerializedLexer extends SerializedObject {
 	 *            written
 	 */
 	public Lexer buildAndStoreLexer(Object syntaxInput, String baseName,
-			List tokenSymbols, List ignoredSymbols) throws Exception {
+			List<String> tokenSymbols, List<String> ignoredSymbols) throws Exception {
 		Syntax syntax = toSyntax(syntaxInput);
 
 		if (tokenSymbols == null || ignoredSymbols == null) {
@@ -185,8 +185,8 @@ public class SerializedLexer extends SerializedObject {
 	}
 
 	/** To be overridden when a modified LexerBuilder is needed. */
-	protected LexerBuilder newLexerBuilder(Syntax syntax, List ignoredSymbols)
-			throws LexerException, SyntaxException {
+	protected LexerBuilder newLexerBuilder(Syntax syntax,
+			List<String> ignoredSymbols) throws LexerException, SyntaxException {
 		return new LexerBuilder(syntax, ignoredSymbols);
 	}
 

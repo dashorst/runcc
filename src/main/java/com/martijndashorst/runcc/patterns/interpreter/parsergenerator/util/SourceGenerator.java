@@ -101,7 +101,7 @@ public abstract class SourceGenerator {
 	 *            name of package of class to generate
 	 */
 	public static void generateSyntaxImpl(Syntax syntax, String className,
-			String pkgName, List initialNonterminals) throws IOException {
+			String pkgName, List<String> initialNonterminals) throws IOException {
 		String origClsName = className;
 		className = className + "Syntax";
 		String fileName = (pkgName != null ? pkgName + "." + className

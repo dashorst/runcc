@@ -27,7 +27,7 @@ import com.martijndashorst.runcc.util.collections.UniqueAggregatingHashtable;
  * @author (c) 2000, Fritz Ritzberger
  */
 
-class FirstSets extends UniqueAggregatingHashtable {
+class FirstSets extends UniqueAggregatingHashtable<String, String> {
 	/**
 	 * Calculate Map of FIRST sets of all nonterminals contained in syntax. The
 	 * FIRST sets will then be lists within this Map that provides the
@@ -41,19 +41,19 @@ class FirstSets extends UniqueAggregatingHashtable {
 	 * @param nonterminals
 	 *            pre-built list of nonterminals
 	 */
-	public FirstSets(Syntax syntax, Nullable nullAble, List nonterminals)
-			throws ParserBuildException {
+	public FirstSets(Syntax syntax, Nullable nullAble,
+			List<String> nonterminals) throws ParserBuildException {
 		// collect FIRST sets into this Hashtable where each
 		// nonterminal has a List of FIRST-symbols
-		Map done = new Hashtable(nonterminals.size()); // avoid recursion
+		Map<String, String> done = new Hashtable<>(nonterminals.size()); // avoid recursion
 		for (int i = 0; i < nonterminals.size(); i++) {
-			String nonterm = (String) nonterminals.get(i);
+			String nonterm = nonterminals.get(i);
 			generateFirstSet(syntax, nullAble, nonterm, done);
 		}
 	}
 
 	private void generateFirstSet(Syntax syntax, Nullable nullAble,
-			String nonterminal, Map done) throws ParserBuildException {
+			String nonterminal, Map<String, String> done) throws ParserBuildException {
 		if (get(nonterminal) != null)
 			return; // alreay done
 
@@ -73,7 +73,7 @@ class FirstSets extends UniqueAggregatingHashtable {
 												// nonterminal
 				// if left side is empty, add NULL to FIRST of nonterminal
 				if (rule.rightSize() <= 0) {
-					put(nonterm, Nullable.NULL);
+					add(nonterm, Nullable.NULL);
 				} else { // there are symbols on left side
 					boolean nullable = true; // enable loop until nullable
 
@@ -85,7 +85,7 @@ class FirstSets extends UniqueAggregatingHashtable {
 						nullable = false; // assume it is a terminal
 
 						if (Token.isTerminal(symbol)) {
-							put(nonterm, symbol);
+							add(nonterm, symbol);
 						} else {
 							// If there is a nonterminal on first position, add
 							// its FIRST set
@@ -95,11 +95,11 @@ class FirstSets extends UniqueAggregatingHashtable {
 								generateFirstSet(syntax, nullAble, symbol, done); // enter
 																					// recursion
 
-								List list = (List) get(symbol); // get the
+								List<String> list = get(symbol); // get the
 																// results
 								for (int j = 0; list != null && j < list.size(); j++) {
-									String s = (String) list.get(j);
-									put(nonterm, s);
+									String s = list.get(j);
+									add(nonterm, s);
 								}
 
 								nullable = nullAble.isNullable(symbol);
@@ -126,50 +126,50 @@ class FirstSets extends UniqueAggregatingHashtable {
 	 * when so.
 	 */
 	@Override
-	public Object put(Object key, Object value) {
+	public List<String> add(String key, String value) {
 		if (key.equals(value))
 			throw new IllegalArgumentException(
 					"Can not be FIRST of its own: key=" + key + ", value="
 							+ value);
 
-		return super.put(key, value);
+		return super.add(key, value);
 	}
 
 	/** Test main */
 	public static void main(String[] args) {
 		// nonterminals
-		List nonterm = new ArrayList();
+		List<String> nonterm = new ArrayList<>();
 		nonterm.add("S");
 		nonterm.add("T");
 		nonterm.add("F");
 		nonterm.add("L");
 
 		// rules
-		List sx = new ArrayList();
+		List<List<String>> sx = new ArrayList<>();
 
-		List r = new ArrayList();
+		List<String> r = new ArrayList<>();
 		r.add("S");
 		r.add("T");
 		r.add("'*'");
 		r.add("F");
 		sx.add(r);
 
-		r = new ArrayList();
+		r = new ArrayList<>();
 		r.add("S");
 		r.add("T");
 		sx.add(r);
 
-		r = new ArrayList();
+		r = new ArrayList<>();
 		r.add("T");
 		r.add("F");
 		sx.add(r);
 
 		/* test empty derivation */
-		r = new ArrayList();
+		r = new ArrayList<>();
 		r.add("F");
 		sx.add(r);
 
-		r = new ArrayList();
+		r = new ArrayList<>();
 		r.add("F");
 		r.add("'1'");
 		sx.add(r);

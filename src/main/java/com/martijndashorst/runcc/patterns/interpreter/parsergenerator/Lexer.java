@@ -59,7 +59,7 @@ public interface Lexer {
 	 * @return a Token with a terminal symbol and its instance text, or a Token
 	 *         with null symbol for error.
 	 */
-	public Token getNextToken(Map tokenSymbols) throws IOException;
+	public Token getNextToken(Map<String, ?> tokenSymbols) throws IOException;
 
 	/** Reset the Lexer for another pass. */
 	public void clear();
