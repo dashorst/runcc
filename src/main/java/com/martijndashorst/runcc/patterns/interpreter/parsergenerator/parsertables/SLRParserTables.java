@@ -193,7 +193,7 @@ public class SLRParserTables extends AbstractParserTables {
 		for (int i = 0; i < syntaxNodes.size(); i++) {
 			SLRSyntaxNode node = syntaxNodes.get(i);
 
-			Map<String, Integer> h = node.fillParseActionLine(i, firstSets, followSets);
+			Map<String, Integer> h = node.fillParseActionLine(i, followSets);
 
 			if (h.size() <= 0)
 				parseTable.add(null);
