@@ -9,6 +9,7 @@ import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
 
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.semantics.ReflectSemantic;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Rule;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Syntax;
 
@@ -66,10 +67,10 @@ public class SemanticSkeletonGenerator {
 		writeLine("/** ");
 		writeLine(" * IMPLEMENT ME: Semantic skeleton will not be overwritten, generated");
 		writeLine(" * at " + new Date() + "\n");
-		writeLine(" * by fri.patterns.interpreter.parsergenerator.util.SemanticSkeletonGenerator.");
+		writeLine(" * by " + SemanticSkeletonGenerator.class.getName() + ".");
 		writeLine(" */");
 		writeLine();
-		writeLine("import fri.patterns.interpreter.parsergenerator.semantics.ReflectSemantic;");
+		writeLine("import " + ReflectSemantic.class.getName() + ";");
 		writeLine();
 		writeLine("public class " + className + " extends ReflectSemantic");
 		writeLine("{");
@@ -111,7 +112,7 @@ public class SemanticSkeletonGenerator {
 				String s = rule.getRightSymbol(j);
 
 				if (j > 1 || s != null && s.trim().length() > 0)
-					write((j == 1 ? "" : ", ") + "Object "
+					write((j == 0 ? "" : ", ") + "Object "
 							+ getValidParamName(s, args, j));
 			}
 			// close argument list

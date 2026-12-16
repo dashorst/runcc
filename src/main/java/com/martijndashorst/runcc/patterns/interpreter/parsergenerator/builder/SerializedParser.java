@@ -176,9 +176,9 @@ public class SerializedParser extends SerializedObject {
 	public static void main(String[] args) {
 		try {
 			File ebnfFile = new File(
-					"fri/patterns/interpreter/parsergenerator/syntax/builder/examples/SyntaxBuilder.syntax");
+					"com/martijndashorst/runcc/patterns/interpreter/parsergenerator/syntax/builder/examples/SyntaxBuilder.syntax");
 			File fileToParse = new File(
-					"fri/patterns/interpreter/parsergenerator/syntax/builder/examples/SimpleSyntax.syntax");
+					"com/martijndashorst/runcc/patterns/interpreter/parsergenerator/syntax/builder/examples/SimpleSyntax.syntax");
 
 			com.martijndashorst.runcc.util.TimeStopper ts = new com.martijndashorst.runcc.util.TimeStopper();
 			SerializedParser parserBuilder = new SerializedParser();

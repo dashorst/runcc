@@ -90,7 +90,7 @@ example, showing the elegance of ReflectSemantic. Try it by typing
 
 or
 
-	java -cp runcc.jar fri.patterns.interpreter.parsergenerator.examples.Calculator '(4+2.3) *(2 - -6) + 3*2'
+	java -cp runcc.jar com.martijndashorst.runcc.patterns.interpreter.parsergenerator.examples.Calculator '(4+2.3) *(2 - -6) + 3*2'
 
 I hope it will be 56.4 !
 
@@ -144,7 +144,7 @@ I hope it will be 56.4 !
 	}
 
 You can find this sample in package
-`fri/patterns/interpreter/parsergenerator/examples/Calculator.java.`
+`com/martijndashorst/runcc/patterns/interpreter/parsergenerator/examples/Calculator.java.`
 
 Implementation Steps
 --------------------
@@ -338,7 +338,7 @@ When studying how to use RunCC, do not miss to read the examples. RunCC can be
 used in a lot of different ways for special purposes. The more complicated the
 problem, the deeper you will have to go into the framework. There are several
 examples packages, the most important is
-`fri.patterns.interpreter.parsergenerator.examples`.
+`com.martijndashorst.runcc.patterns.interpreter.parsergenerator.examples`.
 
 Using the builders
 ------------------
@@ -347,7 +347,7 @@ Using the builders
 
 To speed up the building of parsers and to write some of those standard
 building sequences shorter you can use the builders in package
-fri/patterns/interpreter/parsergenerator/builders.
+com/martijndashorst/runcc/patterns/interpreter/parsergenerator/builder.
 
 Lets look at "HelloWorld" example. Here is the first version of
 HelloWorld.java without builder (this simple Syntax can be done by simple
@@ -489,7 +489,7 @@ When you want to increase the parser loading performance you can generate Java s
 
 ### Syntax
 
-    java fri.patterns.interpreter.parsergenerator.util.SourceGenerator MyEbnf.syntax
+    java com.martijndashorst.runcc.patterns.interpreter.parsergenerator.util.SourceGenerator MyEbnf.syntax
 
 This commandline generates Java code representing the syntax written
 within the passed .syntax file. Wildcards *+? are resolved to artificial
@@ -498,7 +498,7 @@ rules that start with "_". The result would be a file named
 
 ### ParserTables
 
-    java fri.patterns.interpreter.parsergenerator.util.SourceGenerator LALR MyEbnf.syntax
+    java com.martijndashorst.runcc.patterns.interpreter.parsergenerator.util.SourceGenerator LALR MyEbnf.syntax
 
 This commandline generates Java code representing the ParserTables
 implementation for the syntax written within the passed `.syntax` file. The
@@ -508,7 +508,7 @@ result would be a file named `MyEbnfParserTables.java`.
 
 (code base for semantic implementations of big languages)
 
-    java fri.patterns.interpreter.parsergenerator.util.SourceGenerator semantic MyEbnf.syntax
+    java com.martijndashorst.runcc.patterns.interpreter.parsergenerator.util.SourceGenerator semantic MyEbnf.syntax
 
 This commandline generates Java code that contains a do-nothing Semantic
 implementation for the syntax written within the passed .syntax file. The
@@ -519,7 +519,7 @@ overwritten, as it could already contain a manual implementation.
 
 When launched without arguments, the SourceGenerator outputs the following message:
 
-    SYNTAX: java fri.patterns.interpreter.parsergenerator.util.SourceGenerator [semantic|LALR|SLR|LR] file.grammar [file.syntax ...]
+    SYNTAX: java com.martijndashorst.runcc.patterns.interpreter.parsergenerator.util.SourceGenerator [semantic|LALR|SLR|LR] file.grammar [file.syntax ...]
 
 Predefined semantics
 --------------------
@@ -558,7 +558,7 @@ Syntax checker
 
 RunCC provides a utility class to print diagnostics of an EBNF:
 
-    java fri.patterns.interpreter.parsergenerator.util.SyntaxChecker MySyntax.syntax
+    java com.martijndashorst.runcc.patterns.interpreter.parsergenerator.util.SyntaxChecker MySyntax.syntax
 
 It detects
 
@@ -703,31 +703,31 @@ Package summary
 
 This is a short introduction into the contents of every package contained in RunCC.
 
- - fri/patterns/interpreter/parsergenerator
+ - com/martijndashorst/runcc/patterns/interpreter/parsergenerator
    - Contains toplevel classes like the universal bottom-up Parser algorithm, the Token class with constants definitions, and all interfaces to drive the parser: Lexer, ParserTables, Semantic.
 
- - fri/patterns/interpreter/parsergenerator/builder
+ - com/martijndashorst/runcc/patterns/interpreter/parsergenerator/builder
    - Contains all builders that use serialization to speed up building parsers and lexers. The default source sequences to build a parser manually can be taken from here.
 
-fri/patterns/interpreter/parsergenerator/examples
+com/martijndashorst/runcc/patterns/interpreter/parsergenerator/examples
 Contains examples: a Java parser, a XML lexer, a DTD lexer that imports the XML syntax, a Calculator parser for arithmetic expressions, and two HelloWorld parsers.
 
-fri/patterns/interpreter/parsergenerator/lexer
+com/martijndashorst/runcc/patterns/interpreter/parsergenerator/lexer
 Contains all lexer implementations and the lexer builder (not related to serialization), and the StandarLexerRules rule library.
 
-fri/patterns/interpreter/parsergenerator/parsertables
+com/martijndashorst/runcc/patterns/interpreter/parsergenerator/parsertables
 Contains all bottom-up syntax analysis implementations like SLR, LR, LALR, building on an AbstractParserTables class that can generate source.
 
-fri/patterns/interpreter/parsergenerator/semantics
+com/martijndashorst/runcc/patterns/interpreter/parsergenerator/semantics
 Contains some default Semantic implementations like ReflectSemantic.
 
-fri/patterns/interpreter/parsergenerator/syntax
+com/martijndashorst/runcc/patterns/interpreter/parsergenerator/syntax
 Contains the Syntax and Rule classes and helpers.
 
-fri/patterns/interpreter/parsergenerator/syntax/builder
+com/martijndashorst/runcc/patterns/interpreter/parsergenerator/syntax/builder
 Contains the implementations for the EBNF language, and a class to separate lexer and parser rules within a syntax.
 
-fri/patterns/interpreter/parsergenerator/util
+com/martijndashorst/runcc/patterns/interpreter/parsergenerator/util
 Contains most source generator implementations, a SyntaxChecker class to print diagnostics for an EBNF file, and helper classes.
 
 There are some other packages containing context-specific examples.

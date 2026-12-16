@@ -8,7 +8,7 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.*;
 /**
  * DO NOT EDIT - ParserTables generated
  * at Sat Jun 12 15:21:11 CEST 2004
- * by fri.patterns.interpreter.parsergenerator.parsertables.AbstractParserTables.
+ * by com.martijndashorst.runcc.patterns.interpreter.parsergenerator.parsertables.AbstractParserTables.
  */
 
 public final class SyntaxBuilderParserTables extends AbstractParserTables
