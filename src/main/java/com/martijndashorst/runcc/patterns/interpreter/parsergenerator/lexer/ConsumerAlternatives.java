@@ -165,6 +165,8 @@ class ConsumerAlternatives extends Consumer {
 	@Override
 	public void setStrategyFactoryMethod(
 			StrategyFactoryMethod strategyFactoryMethod) {
+		if (this.strategyFactoryMethod == strategyFactoryMethod)
+			return; // a rule that refers to itself leads back here
 		this.strategyFactoryMethod = strategyFactoryMethod;
 
 		for (int i = 0; i < alternates.size(); i++) {
