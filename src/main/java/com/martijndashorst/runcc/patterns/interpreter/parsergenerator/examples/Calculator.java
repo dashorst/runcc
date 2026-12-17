@@ -5,9 +5,9 @@ import java.util.List;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParseError;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParseResult.Failed;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParseResult.Parsed;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Grammar;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Parser;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Token;
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.builder.SerializedParser;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.semantics.ReflectSemantic;
 
 /**
@@ -90,20 +90,10 @@ public class Calculator extends ReflectSemantic {
 
 		System.err.println("Calculating input >" + input + "<");
 
-		Parser parser = new SerializedParser().get(rules, "Calculator");
+		Parser parser = Grammar.of(rules).parser();
 		switch (parser.parse(input, new Calculator())) {
 		case Parsed(Object value) -> System.err.println("Result: " + value);
 		case Failed(List<ParseError> errors) -> errors.forEach(error -> System.err.println(error.message()));
 		}
-
-		/*
-		 * Variant without SerializedParser: SyntaxSeparation separation = new
-		 * SyntaxSeparation(new Syntax(rules)); // takes away IGNORED
-		 * LexerBuilder builder = new LexerBuilder(separation.getLexerSyntax(),
-		 * separation.getIgnoredSymbols()); Lexer lexer =
-		 * builder.getLexer(); ParserTables parserTables = new
-		 * LALRParserTables(separation.getParserSyntax()); Parser parser = new
-		 * Parser(parserTables, lexer); parser.parse(input, new Calculator());
-		 */
 	}
 }

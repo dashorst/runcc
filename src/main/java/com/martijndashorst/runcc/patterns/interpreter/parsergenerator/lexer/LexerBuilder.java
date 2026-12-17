@@ -1,6 +1,6 @@
 package com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer;
 
-import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
@@ -13,9 +13,8 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Syn
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.builder.SyntaxSeparation;
 
 /**
- * Generates a Lexer from a Syntax. The Syntax can contain also parser rules.
- * These will be retrievable (without the removed lexer rules) after build by
- * calling <i>lexer.getParserSyntax()</i>.
+ * Generates a Lexer from the lexer rules of a Syntax. <i>Grammar</i> uses this
+ * class, use <i>Grammar.lexer()</i> to get a lexer.
  * <p>
  * The syntax rules may not contain '(', ')', '*', '+' or '?', but they may
  * contain character set symbols like ".." (set definitions) and "-"
@@ -66,20 +65,10 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.bui
  * 		char_minus_newline_list_opt ::= ;  // nothing
  * </pre>
  * 
- * Mind that the builder input can not be a text file, it must be wrapped into
- * <i>Syntax</i>. Use syntax builder to convert a text into a <i>Syntax</i>
- * object.
- * <p>
  * Java code fragment:
  * 
  * <pre>
- * SyntaxSeparation separation = new SyntaxSeparation(new Syntax(myRules));
- * LexerBuilder builder = new LexerBuilder(separation.getLexerSyntax(),
- * 		separation.getIgnoredSymbols());
- * Lexer lexer = builder.getLexer();
- * // when using the lexer standalone (without Parser), you must put the token
- * // terminal symbols into it now:
- * lexer.setTerminals(separation.getTokenSymbols());
+ * LexerImpl lexer = Grammar.of(myRules).lexer();
  * </pre>
  * 
  * @see com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.builder.SyntaxSeparation
@@ -103,23 +92,18 @@ public class LexerBuilder {
 	 */
 	public LexerBuilder(Syntax lexerSyntax, List<String> ignoredSymbols)
 			throws LexerException, SyntaxException {
-		this.ignoredSymbols = ignoredSymbols;
-		build(lexerSyntax);
+		this.ignoredSymbols = new ArrayList<>(ignoredSymbols);
+		build(new Syntax(lexerSyntax));
 	}
 
 	/** Returns the built Lexer. */
-	public Lexer getLexer() {
+	public LexerImpl getLexer() {
 		return new LexerImpl(ignoredSymbols, charConsumers);
 	}
 
-	/**
-	 * Returns the built Lexer, loaded with passed input (file, stream, string,
-	 * ...).
-	 */
-	public Lexer getLexer(Object input) throws IOException {
-		Lexer lexer = getLexer();
-		lexer.setInput(input);
-		return lexer;
+	/** Returns the built Lexer, created by the passed factory. */
+	public Lexer getLexer(LexerFactory factory) {
+		return factory.create(ignoredSymbols, charConsumers);
 	}
 
 	private void build(Syntax lexerSyntax) throws LexerException,

@@ -12,10 +12,8 @@ import java.util.Map;
 	<p>
 	Usage:
 	<pre>
-	SyntaxSeparation separation = new SyntaxSeparation(new Syntax(myRules));
-	LexerBuilder builder = new LexerBuilder(separation.getLexerSyntax(), separation.getIgnoredSymbols());
-	Lexer lexer = builder.getLexer(inputStream);
-	lexer.setTerminals(separation.getTokenSymbols());
+	Lexer lexer = Grammar.of(myRules).lexer();
+	lexer.setInput(inputStream);
 	Token token;
 	do	{
 		token = lexer.getNextToken(null);

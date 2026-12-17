@@ -40,6 +40,13 @@ public class Syntax implements Serializable {
 		this(SyntaxUtil.catenizeRulesUnique(ruleSets));
 	}
 
+	/** Copies a syntax and its rules, so that changing the copy does not change the original. */
+	public Syntax(Syntax syntax) {
+		this(syntax.size());
+		for (int i = 0; i < syntax.size(); i++)
+			addRule(new Rule(syntax.getRule(i)));
+	}
+
 	/** Constructs a syntax from a List, see <i>appendRules()</i>. */
 	public Syntax(List<?> rules) {
 		appendRules(rules);
@@ -159,8 +166,7 @@ public class Syntax implements Serializable {
 	 * deleted and its references get substituted by the symbol on right side of
 	 * that rule.
 	 * <p>
-	 * This method is called by default from SerializedObject (base class for
-	 * all builders).
+	 * <i>Grammar</i> calls this method.
 	 * <p>
 	 * CAUTION: Such symbols will not be called within Semantic!
 	 */

@@ -3,14 +3,11 @@ package com.martijndashorst.runcc.patterns.interpreter.parsergenerator.semantics
 import java.io.InputStreamReader;
 import java.io.Reader;
 
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Lexer;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Grammar;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Parser;
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.LexerBuilder;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.StandardLexerRules;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.semantics.TreeBuilderSemantic;
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Syntax;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.builder.SyntaxBuilderParserTables;
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.builder.SyntaxSeparation;
 
 /**
  * TreeBuilderSemantic example that shows the instance tree of the EBNF file
@@ -24,12 +21,7 @@ public class TreeBuilderExample {
 			Reader input = new InputStreamReader(
 					Parser.class
 							.getResourceAsStream("syntax/builder/examples/SyntaxBuilder.syntax"));
-			Syntax syntax = new Syntax(StandardLexerRules.lexerSyntax);
-			SyntaxSeparation separation = new SyntaxSeparation(syntax);
-			LexerBuilder builder = new LexerBuilder(
-					separation.getLexerSyntax(), separation.getIgnoredSymbols());
-			Lexer lexer = builder.getLexer();
-			Parser p = new Parser(new SyntaxBuilderParserTables(), lexer);
+			Parser p = Grammar.of(StandardLexerRules.lexerSyntax).parser(new SyntaxBuilderParserTables());
 			TreeBuilderSemantic.Node n = (TreeBuilderSemantic.Node) p.parse(input, new TreeBuilderSemantic())
 					.orElseThrow();
 			System.err.println("got result: " + n);

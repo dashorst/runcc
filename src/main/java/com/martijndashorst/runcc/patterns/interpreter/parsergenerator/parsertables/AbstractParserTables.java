@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.io.Serializable;
 import java.io.Writer;
-import java.lang.reflect.Constructor;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
@@ -134,32 +133,6 @@ public abstract class AbstractParserTables implements ParserTables,
 	@Override
 	public Map<String, Integer> getExpected(Integer state) {
 		return parseTable.get(state.intValue());
-	}
-
-	/**
-	 * Factory to build precompiled parser tables, or construct them from
-	 * scratch. Used by <i>SerializedTables</i>.
-	 * 
-	 * @param parserType
-	 *            LALRParserTables, SLRParserTables, LRParserTables class.
-	 * @param syntax
-	 *            can be null for precompiled tables, else the syntax to build.
-	 */
-	public static AbstractParserTables construct(
-			Class<? extends AbstractParserTables> parserType, Syntax syntax)
-			throws Exception {
-		Constructor<? extends AbstractParserTables> constr;
-		if (syntax == null) { // load compiled table
-			constr = parserType.getConstructor();
-			return constr.newInstance();
-		} else { // build tables from scratch
-			try { // if this fails
-				constr = parserType.getConstructor(syntax.getClass());
-			} catch (Exception e) { // try Object as parameter for Constructor
-				constr = parserType.getConstructor(Object.class);
-			}
-			return constr.newInstance(syntax);
-		}
 	}
 
 	// dump methods, display rules and tables

@@ -30,11 +30,7 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Token;
  * 		{ &quot;others&quot;, &quot;other&quot; },
  * 		{ &quot;other&quot;, &quot;`char`&quot;, Token.BUTNOT, &quot;`cstylecomment`&quot;, Token.BUTNOT,
  * 				&quot;`stringdef`&quot; }, };
- * Syntax syntax = new Syntax(rules);
- * SyntaxSeparation separation = new SyntaxSeparation(syntax);
- * LexerBuilder builder = new LexerBuilder(separation.getLexerSyntax(),
- * 		separation.getIgnoredSymbols());
- * Lexer lexer = builder.getLexer();
+ * LexerImpl lexer = Grammar.of(rules).lexer();
  * </pre>
  * 
  * TODO: Refactor this class and make smaller units with better names.

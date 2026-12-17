@@ -12,17 +12,17 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedClass;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.EnumSource;
 
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Grammar;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParseError;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParseResult;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParseResult.Failed;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParseResult.Parsed;
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.builder.SerializedParser;
 
 /** Every kind of parser tables must accept the same language. */
 @ParameterizedClass
-@ValueSource(classes = { SLRParserTables.class, LALRParserTables.class, LRParserTables.class })
+@EnumSource(TableType.class)
 class ParserTablesTest {
 	private static final String[][] EMPTY_BETWEEN_SAME_TERMINALS = {
 			{ "S", "'a'", "B", "'a'" },
@@ -82,9 +82,9 @@ class ParserTablesTest {
 			{ "B" },
 			{ "C" }, };
 
-	private final Class<? extends AbstractParserTables> tables;
+	private final TableType tables;
 
-	ParserTablesTest(Class<? extends AbstractParserTables> tables) {
+	ParserTablesTest(TableType tables) {
 		this.tables = tables;
 	}
 
@@ -159,7 +159,7 @@ class ParserTablesTest {
 	}
 
 	private ParseResult parse(String[][] rules, String input) throws Exception {
-		return new SerializedParser(false).get(tables, rules).parse(input);
+		return Grammar.of(rules).parser(tables).parse(input);
 	}
 
 	/** Conflicts are only reported on System.err. */
@@ -168,7 +168,7 @@ class ParserTablesTest {
 		ByteArrayOutputStream messages = new ByteArrayOutputStream();
 		System.setErr(new PrintStream(messages));
 		try {
-			new SerializedParser(false).get(tables, rules);
+			Grammar.of(rules).parser(tables);
 		} finally {
 			System.setErr(err);
 		}

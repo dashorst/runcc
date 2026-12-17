@@ -19,12 +19,7 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Rul
  * 		{ &quot;Start&quot;, &quot;\&quot;Hello\&quot;&quot;, &quot;\&quot;World\&quot;&quot; },
  * 		{ Token.IGNORED, &quot;`whitespaces`&quot; }, };
  * 
- * SyntaxSeparation separation = new SyntaxSeparation(new Syntax(syntax));
- * LexerBuilder builder = new LexerBuilder(separation.getLexerSyntax(),
- * 		separation.getIgnoredSymbols());
- * Lexer lexer = builder.getLexer();
- * ParserTables parserTables = new SLRParserTables(separation.getParserSyntax());
- * Parser parser = new Parser(parserTables, lexer);
+ * Parser parser = Grammar.of(syntax).parser();
  * ParseResult result = parser.parse(&quot;\tHello \r\n\tWorld\n&quot;, new PrintSemantic());
  * </pre>
  * 

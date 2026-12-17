@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParseResult.Failed;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParseResult.Parsed;
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.builder.SerializedParser;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.SyntaxException;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.builder.SyntaxBuilder;
 
@@ -26,7 +25,7 @@ class ParserTest {
 
 	@BeforeEach
 	void buildParser() throws Exception {
-		parser = new SerializedParser(false).get(SUM);
+		parser = Grammar.of(SUM).parser();
 	}
 
 	@Test

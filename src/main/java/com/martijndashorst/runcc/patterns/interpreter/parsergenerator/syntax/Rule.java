@@ -40,6 +40,11 @@ public class Rule implements Serializable {
 		this.symbols = symbols;
 	}
 
+	/** Copies a rule, so that changing the copy does not change the original. */
+	public Rule(Rule rule) {
+		this(new ArrayList<>(rule.symbols));
+	}
+
 	/** Serializable constructor, do not use. */
 	protected Rule() {
 	}

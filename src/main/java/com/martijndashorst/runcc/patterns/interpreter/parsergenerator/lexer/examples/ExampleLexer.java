@@ -2,11 +2,10 @@ package com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.exa
 
 import java.io.*;
 
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Grammar;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Lexer;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Token;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.*;
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Syntax;
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.builder.SyntaxSeparation;
 
 /**
 	Sample showing how to build a Lexer from StandardLexerRules building blocks.
@@ -39,16 +38,12 @@ public abstract class ExampleLexer
 			{ "ignored", "spaces" },
 			{ "ignored", "newlines" },
 		};
-		Syntax syntax = new Syntax(rules);
 
 		try	{
 			com.martijndashorst.runcc.util.TimeStopper ts = new com.martijndashorst.runcc.util.TimeStopper();
 
-			SyntaxSeparation separation = new SyntaxSeparation(syntax);
-			LexerBuilder builder = new LexerBuilder(separation.getLexerSyntax(), separation.getIgnoredSymbols());
-			Lexer lexer = builder.getLexer();
+			Lexer lexer = Grammar.of(rules).lexer();
 			lexer.setDebug(true);
-			lexer.setTerminals(separation.getTokenSymbols());
 
 			System.err.println("time to build lexer was: "+ts.getInterval());
 

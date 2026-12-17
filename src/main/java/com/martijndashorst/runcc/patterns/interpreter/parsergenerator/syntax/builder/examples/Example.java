@@ -3,7 +3,6 @@ package com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.bu
 import java.io.*;
 
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.*;
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.parsertables.LALRParserTables;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Syntax;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.builder.SyntaxBuilder;
 
@@ -32,11 +31,8 @@ public class Example
 			in = args.length <= 0
 					? new InputStreamReader(Example.class.getResourceAsStream("SyntaxBuilder.syntax"))
 					: new InputStreamReader(new FileInputStream(args[0]));
-			Lexer lexer = builder.getLexer();
-			lexer.setDebug(true);
-			Syntax parserSyntax = builder.getParserSyntax();
-			ParserTables parserTables = new LALRParserTables(parserSyntax);
-			Parser parser = new Parser(parserTables, lexer);
+			Parser parser = Grammar.of(syntax).parser();
+			parser.getLexer().setDebug(true);
 			parser.parse(in).orElseThrow();
 			System.out.println("SyntaxBuilder succeeded parsing its own syntax specification text!");
 		}
