@@ -2,6 +2,7 @@ package com.martijndashorst.runcc.patterns.interpreter.parsergenerator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.ByteArrayInputStream;
@@ -61,6 +62,12 @@ class GrammarTest {
 	}
 
 	@Test
+	void standaloneLexerOfMixedGrammarReadsDeclaredTokens() throws Exception {
+		String[][] rules = { { "S", "`identifier`" }, { "token", "`number`" }, { "ignored", "`spaces`" } };
+		assertEquals("`identifier` a, `number` 1", tokens(Grammar.of(rules).lexer(), "a 1"));
+	}
+
+	@Test
 	void customLexer() throws Exception {
 		class CustomLexer extends LexerImpl {
 			CustomLexer(List<String> ignoredSymbols, Map<String, Consumer> charConsumers) {
@@ -93,8 +100,10 @@ class GrammarTest {
 	private static String tokens(Lexer lexer, String input) throws Exception {
 		lexer.setInput(input);
 		List<String> tokens = new ArrayList<>();
-		for (Token token = lexer.getNextToken(null); Token.isEpsilon(token) == false; token = lexer.getNextToken(null))
+		for (Token token = lexer.getNextToken(null); Token.isEpsilon(token) == false; token = lexer.getNextToken(null)) {
+			assertNotNull(token.symbol, "no token at " + token.text);
 			tokens.add(token.symbol + " " + token.text);
+		}
 		return String.join(", ", tokens);
 	}
 }

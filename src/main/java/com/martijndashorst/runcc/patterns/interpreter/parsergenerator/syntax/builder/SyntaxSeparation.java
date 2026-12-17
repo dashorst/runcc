@@ -61,7 +61,7 @@ public class SyntaxSeparation
 	{
 		Hashtable<String, String> tokenSymbols = new Hashtable<String, String>();
 		Hashtable<String, String> ignoredSymbols = new Hashtable<String, String>();
-		List<String> commandsDefinedAsTOKEN = new ArrayList<String>();
+		List<String> declaredTokens = new ArrayList<String>();
 
 		// take away all rules defined by "token" and "ignored"
 		for (int i = 0; i < syntax.size(); i++)	{
@@ -78,14 +78,13 @@ public class SyntaxSeparation
 				deleteIndexes.add(i);
 
 				String sym = rule.getRightSymbol(0);	// the token identifier
-				if (sym.charAt(0) == Token.COMMAND_QUOTE)	{
+				if (sym.charAt(0) == Token.COMMAND_QUOTE)
 					sym = sym.substring(1, sym.length() - 1);	// take off quotes
-					if (token)
-						commandsDefinedAsTOKEN.add(sym);
-				}
 
-				if (token)
+				if (token)	{
 					tokenSymbols.put(sym, sym);
+					declaredTokens.add(sym);
+				}
 				else
 					ignoredSymbols.put(sym, sym);
 			}
@@ -158,7 +157,7 @@ public class SyntaxSeparation
 		for (Enumeration<String> e = ignoredSymbols.keys(); e.hasMoreElements(); )
 			this.ignoredSymbols.add(e.nextElement());
 
-		this.parserSyntax = provideParserSyntax(syntax, lexerSyntax, tokensWereDeclared, tokenSymbols, commandTokens, commandsDefinedAsTOKEN);
+		this.parserSyntax = provideParserSyntax(syntax, lexerSyntax, tokensWereDeclared, tokenSymbols, commandTokens, declaredTokens);
 
 		//System.err.println("Parser syntax:\n"+syntax);
 		//System.err.println("Lexer syntax:\n"+lexerSyntax);
@@ -167,7 +166,7 @@ public class SyntaxSeparation
 	}
 
 
-	private Syntax provideParserSyntax(Syntax parserSyntax, Syntax lexerSyntax, boolean tokensWereDeclared, Map<String, String> tokenSymbols, List<String> commandTokens, List<String> commandsDefinedAsTOKEN)
+	private Syntax provideParserSyntax(Syntax parserSyntax, Syntax lexerSyntax, boolean tokensWereDeclared, Map<String, String> tokenSymbols, List<String> commandTokens, List<String> declaredTokens)
 		throws SyntaxException
 	{
 		boolean lexerOnlyHandling = false;
@@ -214,6 +213,12 @@ public class SyntaxSeparation
 					}
 				}
 			}
+
+			for (String sym : declaredTokens)	{	// a declared token is a token for a lexer without parser, even when no parser rule uses it
+				String lexerSymbol = Token.COMMAND_QUOTE + sym + Token.COMMAND_QUOTE;
+				if (this.tokenSymbols.indexOf(lexerSymbol) < 0)
+					this.tokenSymbols.add(lexerSymbol);
+			}
 		}
 		else	// no declared tokens and no parser syntax remained
 		if (tokensWereDeclared == false)	{	// find top level lexer rules and put them into token list marked with `backquotes`
@@ -241,7 +246,7 @@ public class SyntaxSeparation
 		if (lexerOnlyHandling)	{	// no parser syntax remained, and tokens were defined or no start rules were found
 			for (int i = 0; i < commandTokens.size(); i++)	{	// no parser syntax, remove collected `lexercommands` when they were not defined in TOKEN definition
 				String sym = commandTokens.get(i);
-				if (commandsDefinedAsTOKEN.indexOf(sym) < 0)
+				if (declaredTokens.indexOf(sym) < 0)
 					tokenSymbols.remove(sym);
 			}
 
