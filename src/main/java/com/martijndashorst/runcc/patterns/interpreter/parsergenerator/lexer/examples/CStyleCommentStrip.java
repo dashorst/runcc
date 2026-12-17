@@ -2,11 +2,10 @@ package com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.exa
 
 import java.io.*;
 
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Grammar;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Lexer;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Token;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.*;
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.*;
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.builder.SyntaxSeparation;
 
 /**
 	Sample for a Lexer built from blocks of StandardLexerRules.
@@ -30,12 +29,8 @@ public class CStyleCommentStrip
 				{ "other", "`char`", Token.BUTNOT, "`cstylecomment`", Token.BUTNOT, "`stringdef`" },
 			};
 	
-			Syntax syntax = new Syntax(rules);	// LexerBuilder makes unique
-			SyntaxSeparation separation = new SyntaxSeparation(syntax);
-			LexerBuilder builder = new LexerBuilder(separation.getLexerSyntax(), separation.getIgnoredSymbols());
-			lexer = builder.getLexer();
+			lexer = Grammar.of(rules).lexer();
 			//lexer.setDebug(true);	// dumps scanner consumer lists
-			lexer.setTerminals(separation.getTokenSymbols());
 		}
 		catch (Exception e)	{
 			e.printStackTrace();

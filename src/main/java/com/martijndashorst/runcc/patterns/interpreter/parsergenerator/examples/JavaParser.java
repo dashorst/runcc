@@ -5,13 +5,13 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.util.List;
 
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Grammar;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Lexer;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParseError;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParseResult.Failed;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParseResult.Parsed;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Parser;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Token;
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.builder.SerializedParser;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.semantics.PrintSemantic;
 import com.martijndashorst.runcc.util.TimeStopper;
 
@@ -36,17 +36,7 @@ public class JavaParser {
 			Reader syntaxInput = new InputStreamReader(
 					JavaParser.class.getResourceAsStream("Java.syntax"));
 
-			/*
-			 * building from scratch, takes 4200 millis SyntaxBuilder builder =
-			 * new SyntaxBuilder(syntaxInput); Lexer lexer = builder.getLexer();
-			 * lexer.setDebug(true); ParserTables tables = new
-			 * LALRParserTables(builder.getParserSyntax()); Parser parser = new
-			 * Parser(tables, lexer);
-			 */
-
-			/* building serialized parser, takes 740 millis */
-			Parser parser = new SerializedParser().get(null, syntaxInput,
-					"Java");
+			Parser parser = Grammar.parse(syntaxInput).parser();
 			System.err.println("time to build Java file parser was "
 					+ timer.getInterval());
 

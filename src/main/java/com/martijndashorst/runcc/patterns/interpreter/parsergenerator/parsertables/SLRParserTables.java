@@ -33,7 +33,7 @@ public class SLRParserTables extends AbstractParserTables {
 	 * parser table types run through this constructor.
 	 */
 	public SLRParserTables(Syntax syntax) throws ParserBuildException {
-		this.syntax = addStartSymbol(syntax); // add START symbol to begin
+		this.syntax = addStartSymbol(new Syntax(syntax)); // add START symbol to begin
 		getAllSymbols();
 		warnAboutEndlessNonterminals();
 		init();

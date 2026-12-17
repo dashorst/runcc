@@ -3,11 +3,10 @@ package com.martijndashorst.runcc.patterns.interpreter.parsergenerator.examples;
 import java.io.FileReader;
 import java.io.InputStreamReader;
 
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.builder.SerializedLexer;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Grammar;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.LexerImpl;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Syntax;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.builder.SyntaxBuilder;
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.builder.SyntaxSeparation;
 import com.martijndashorst.runcc.util.TimeStopper;
 
 /**
@@ -42,12 +41,7 @@ public class DtdLexer {
 		dtdSyntax.resolveFrom(xmlSyntax);
 		// System.err.println("DTD Syntax is:\n"+dtdSyntax);
 
-		SyntaxSeparation separation = new SyntaxSeparation(dtdSyntax);
-		// load the stored lexer, or build and store it for next call
-		LexerImpl lexer = (LexerImpl) new SerializedLexer().get(
-				separation.getLexerSyntax(), "Dtd",
-				separation.getTokenSymbols(),
-				separation.getIgnoredSymbols());
+		LexerImpl lexer = Grammar.of(dtdSyntax).lexer();
 
 		System.err.println("time to build DTD file parser was "
 				+ timer.getInterval());

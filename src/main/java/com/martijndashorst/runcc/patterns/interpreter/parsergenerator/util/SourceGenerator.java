@@ -10,13 +10,13 @@ import java.util.List;
 
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Token;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.parsertables.AbstractParserTables;
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.parsertables.LALRParserTables;
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.parsertables.LRParserTables;
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.parsertables.SLRParserTables;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.parsertables.TableType;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Rule;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Syntax;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.SyntaxException;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.SyntaxUtil;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.builder.SyntaxBuilder;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.builder.SyntaxSeparation;
 
 /**
  * Java source generator. Following code generations are supported:
@@ -170,6 +170,13 @@ public abstract class SourceGenerator {
 		f.write(line, 0, line.length());
 	}
 
+	// The same parser rules as Grammar uses, so that generated tables and semantics fit its parsers.
+	private static Syntax parserSyntax(SyntaxBuilder builder) throws SyntaxException {
+		Syntax syntax = new Syntax(builder.getSyntax());
+		syntax.resolveSingulars();
+		return new SyntaxSeparation(syntax).getParserSyntax();
+	}
+
 	private SourceGenerator() {
 	} // do not instantiate
 
@@ -226,15 +233,9 @@ public abstract class SourceGenerator {
 						SyntaxBuilder builder = new SyntaxBuilder(new File(
 								args[i]));
 						if (semantic) {
-							Syntax syntax = builder.getParserSyntax();
-							generateSemanticSkeleton(syntax, clsName, pkgName);
+							generateSemanticSkeleton(parserSyntax(builder), clsName, pkgName);
 						} else if (type != null) {
-							Syntax syntax = builder.getParserSyntax();
-							AbstractParserTables pt = type.equals("SLR") ? new SLRParserTables(
-									syntax)
-									: type.equals("LR") ? new LRParserTables(
-											syntax) : new LALRParserTables(
-											syntax);
+							AbstractParserTables pt = TableType.valueOf(type).build(parserSyntax(builder));
 							generateParserTable(pt, clsName, pkgName);
 						} else {
 							Syntax syntax = builder.getSyntax();

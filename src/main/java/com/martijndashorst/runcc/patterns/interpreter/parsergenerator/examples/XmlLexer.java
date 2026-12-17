@@ -6,7 +6,7 @@ import java.io.Reader;
 import java.util.HashSet;
 import java.util.Set;
 
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.builder.SerializedLexer;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Grammar;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.LexerImpl;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.LexerSemantic;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.ResultTree;
@@ -37,10 +37,7 @@ public class XmlLexer {
 		// read the syntax from EBNF file
 		Reader syntaxInput = new InputStreamReader(
 				XmlLexer.class.getResourceAsStream("Xml.syntax"));
-		boolean PRODUCTION = false; // always build from scratch at development
-									// time
-		LexerImpl lexer = (LexerImpl) new SerializedLexer(PRODUCTION).get(
-				syntaxInput, "Xml");
+		LexerImpl lexer = Grammar.parse(syntaxInput).lexer();
 
 		System.err.println("time to build XML file parser was "
 				+ timer.getInterval());

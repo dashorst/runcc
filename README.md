@@ -19,12 +19,10 @@ Author: Ritzberger Fritz, June 2004
  * Implementation Steps
  * Define the target language syntax
  * Implement a Semantic
- * Make the syntax available
- * Load the lexer with input
+ * Make the grammar available
+ * Get a parser or a lexer
  * Parse the input
- * Using the builders
- * Parser builder
- * Lexer builder
+ * Building takes time
  * Lexer services
  * Lexer token listener
  * Lexing without end-of-input
@@ -58,10 +56,6 @@ character (UNICODE) as well as byte input.
 
 RunCC features simplicity and the absence of any cryptography except an EBNF
 dialect.
-
-RunCC serializes built parsers and lexers to speed up the building process
-next time they are needed. A stored parser is only used for the same grammar,
-the same kind of parser tables and the same version of RunCC.
 
 RunCC provides source generation only as option. It can generate Java code for
 ParserTables, Syntax, and Semantic skeletons.
@@ -137,7 +131,7 @@ I hope it will be 56.4 !
 
 	    public static void main(String [] args) throws Exception   {
 	        String input = args[0];   // define some arithmetic expressions on commandline
-	        Parser parser = new SerializedParser().get(rules, "Calculator");    // allocates a default lexer
+	        Parser parser = Grammar.of(rules).parser();
 	        switch (parser.parse(input, new Calculator()))    {
 	            case Parsed(Object value) -> System.err.println("Result: "+value);
 	            case Failed(List<ParseError> errors) -> errors.forEach(error -> System.err.println(error.message()));
@@ -253,30 +247,30 @@ interface method receives every evaluated rule top-down. A
 `ReflectSemantic` for Parsers. The difference is that it can provide a `Set`
 of nonterminal Strings (left side of the rule) it wants to receive.
 
-### 3. Make the syntax available
+### 3. Make the grammar available
 
-Write a Java main class that contains the embedded syntax or uses
-SyntaxBuilder to read the EBNF file.
+Write a Java main class that contains the embedded rules or reads the EBNF
+file.
 
 When using Java-embedded rules (2D String array), the following will do it:
 
     String [][] rules = ...
-    Syntax syntax = new Syntax(rules);
+    Grammar grammar = Grammar.of(rules);
 
-When using an external EBNF file, the following will read it and convert it to
-a Syntax object (assuming the file is in same directory as the
-implementation):
+When using an external EBNF file, the following will read it (assuming the
+file is in same directory as the implementation):
 
     Reader syntaxInput = new InputStreamReader(MyLanguage.class.getResourceAsStream("MyLanguage.syntax"));
-    SyntaxBuilder builder = new SyntaxBuilder(syntaxInput);
-    Syntax syntax = builder.getSyntax();
+    Grammar grammar = Grammar.parse(syntaxInput);
 
-SyntaxBuilder resolves all wildcard directives and alternative sentences
-within rules to plain rules. Doing that several new rules must be constructed.
-All nonterminals on the left sind of such artificial rules will start with
-"_".
+Wildcard directives and alternative sentences within rules are resolved to
+plain rules. Doing that several new rules must be constructed. All
+nonterminals on the left side of such artificial rules will start with "_".
 
-### 4. Load the lexer with input.
+Rules that are not complete, for example a nonterminal without a rule, give a
+`SyntaxException`. A Grammar does not change the rules you pass to it.
+
+### 4. Get a parser or a lexer
 
 Decide if this is a lexer problem or a parser is the better choice. Most
 likely you will try a lexer/parser combination first, but when there are too
@@ -284,29 +278,26 @@ many shift/reduce conflicts, a standalone lexer might do it as well (the
 contained lexer can process even recursive rules, in fact it is a top-down
 parser).
 
-Assuming you defined a mixed parser and lexer syntax:
+Assuming you defined a mixed parser and lexer syntax, get a parser. It
+contains a lexer for the lexer rules:
 
-    SyntaxSeparation separation = new SyntaxSeparation(syntax);   // takes off TOKEN and IGNORED
-    LexerBuilder builder = new LexerBuilder(separation.getLexerSyntax(), separation.getIgnoredSymbols());
-    Lexer lexer = builder.getLexer();
+    Parser parser = grammar.parser();
 
-The parser gives the input to this lexer, see below.
+This parser uses LALR tables, `grammar.parser(TableType.SLR)` and
+`grammar.parser(TableType.LR)` use the other kinds, see "Three kinds of
+ParserTables".
 
-Assuming you defined a pure lexer syntax (this is a complicated way, in fact
-you will use the lexer builder):
+Assuming you defined a pure lexer syntax, get a standalone lexer:
 
-    SyntaxSeparation separation = new SyntaxSeparation(syntax);   // takes off TOKEN and IGNORED
-    LexerBuilder builder = new LexerBuilder(separation.getLexerSyntax(), separation.getIgnoredSymbols());
-    Lexer lexer = builder.getLexer();
-    lexer.setTerminals(separation.getTokenSymbols());
+    Lexer lexer = grammar.lexer();
     lexer.setInput("Very complicated text to analyze ...");
+
+Every call builds a new parser or lexer.
 
 ### 5. Parse the input
 
-When using a parser-lexer combination, create the parser and parse:
+When using a parser, parse:
 
-    ParserTables parserTables = new LALRParserTables(separation.getParserSyntax());
-    Parser parser = new Parser(parserTables, lexer);    // here the missed setTerminals() happens
     ParseResult result = parser.parse("Very complicated text to analyze ...", new MySemantic());
 
 The result is either `Parsed`, with the value your semantic returned for the
@@ -348,7 +339,7 @@ You want to parse top-down using the lexer (like in XML example), this
 evaluates the input (which means the Lexer returns false if there is more
 input to read!):
 
-    LexerImpl lexer = (LexerImpl) builder.getLexer();  // need to cast to LexerImpl for lex() method
+    LexerImpl lexer = grammar.lexer();
     boolean ok = lexer.lex(new MyLexerSemantic());
 
 
@@ -359,60 +350,19 @@ problem, the deeper you will have to go into the framework. There are several
 examples packages, the most important is
 `com.martijndashorst.runcc.patterns.interpreter.parsergenerator.examples`.
 
-Using the builders
-------------------
+Building takes time
+-------------------
 
-### Parser builder
+Building a parser from the Java grammar in the examples takes about half a
+second, a small grammar takes a few dozen milliseconds. Build a parser once
+and use it for every input. A `Parser` is `Serializable`, so you can also
+store it yourself.
 
-To speed up the building of parsers and to write some of those standard
-building sequences shorter you can use the builders in package
-com/martijndashorst/runcc/patterns/interpreter/parsergenerator/builder.
+To give a parser your own subclass of LexerImpl, pass its constructor:
 
-Lets look at "HelloWorld" example. Here is the first version of
-HelloWorld.java without builder (this simple Syntax can be done by simple
-SLRParserTables, normally you need not define the ParserTables class).
+    Parser parser = grammar.parser(TableType.LALR, MyLexer::new);
 
-    private static final String [][] syntax =    {
-        { "Start", "\"Hello\"", "\"World\"" },
-        { Token.IGNORED, "`whitespaces`" },
-    };
-    
-    public static void main(String [] args) throws Exception {
-        // separate parser and lexer rules
-         SyntaxSeparation separation = new SyntaxSeparation(new Syntax(syntax));
-        // build the lexer from the lexer rules part
-        LexerBuilder builder = new LexerBuilder(separation.getLexerSyntax(), separation.getIgnoredSymbols());
-        Lexer lexer = builder.getLexer();
-        // build the parser from the parser rules part
-        Parser parser = new Parser(new SLRParserTables(separation.getParserSyntax()), lexer);
-        parser.parse("\tHello \r\n\tWorld\n", new PrintSemantic()).orElseThrow();
-    }
-
-To write this shorter and to speed up loading, a builder is used in
-HelloWorld2.java. This version lasts a little longer at the first time, but
-loads much faster at any further time.
-
-    public static void main(String [] args) throws Exception {
-        // build SLRParserTables, this is the simplest one, default is LALRParserTables
-        Parser parser = new SerializedParser().get(SLRParserTables.class, syntax, "HelloWorld2");
-        // generates "$HOME/.friware/parsers/HelloWorld2Parser.ser"
-        parser.parse("\tHello \r\n\tWorld\n", new PrintSemantic()).orElseThrow();    // there was a default Lexer provided
-    }
-
-### Lexer builder
-
-The following example shows how to build and use a Lexer.
-
-    Reader syntaxInput = new InputStreamReader(XmlParser.class.getResourceAsStream("Xml.syntax"));
-    Lexer lexer = new SerializedLexer().get(syntaxInput, "Xml");
-    Reader parseInput = new FileReader(parseFile);
-    lexer.setInput(parseInput);
-    // scan the input with some LexerSemantic
-     boolean ok = lexer.lex(new PrintLexerSemantic());
-
-The PrintLexerSemantic implements LexerSemantic and communicates the rules it
-wants to receives by providing a Set of nonterminal Strings (that must match
-those written in the Syntax). See XmlLexer for a full example how to do this.
+See HowToOverrideLexerImpl for a full example.
 
 Lexer services
 --------------
@@ -465,7 +415,7 @@ You install the listener by following code:
 
 When you want to read some input that does not provide an end-of-input mark (EOF), but might contain valid text, you can use the getNextToken(LexerSemantic) method of LexerImpl:
 
-	LexerImpl lexer = (LexerImpl) builder.getLexer();  // need to cast to LexerImpl for getNextToken(LexerSemantic) method
+	LexerImpl lexer = grammar.lexer();
 	Token token = getNextToken(someLexerSemantic);
 	if (token.symbol == null)
 	    System.out.println("error!");
@@ -486,8 +436,8 @@ of parser tables you need. RunCC provides three kinds of parser tables:
 ### LALRParserTables
 
 The most popular solution for bottom-up parsers, the Java parser example and
-the Calculator sample use it. This is default when no ParserTables class is
-passed to the parser builder.
+the Calculator sample use it. `grammar.parser()` uses it when no other kind
+is passed.
 
 ### SLRParserTables
 
@@ -723,16 +673,13 @@ Package summary
 This is a short introduction into the contents of every package contained in RunCC.
 
  - com/martijndashorst/runcc/patterns/interpreter/parsergenerator
-   - Contains toplevel classes like the universal bottom-up Parser algorithm, the Token class with constants definitions, and all interfaces to drive the parser: Lexer, ParserTables, Semantic.
-
- - com/martijndashorst/runcc/patterns/interpreter/parsergenerator/builder
-   - Contains all builders that use serialization to speed up building parsers and lexers. The default source sequences to build a parser manually can be taken from here.
+   - Contains toplevel classes like Grammar, which builds parsers and lexers, the universal bottom-up Parser algorithm, the Token class with constants definitions, and all interfaces to drive the parser: Lexer, ParserTables, Semantic.
 
 com/martijndashorst/runcc/patterns/interpreter/parsergenerator/examples
-Contains examples: a Java parser, a XML lexer, a DTD lexer that imports the XML syntax, a Calculator parser for arithmetic expressions, and two HelloWorld parsers.
+Contains examples: a Java parser, a XML lexer, a DTD lexer that imports the XML syntax, a Calculator parser for arithmetic expressions, and a HelloWorld parser.
 
 com/martijndashorst/runcc/patterns/interpreter/parsergenerator/lexer
-Contains all lexer implementations and the lexer builder (not related to serialization), and the StandarLexerRules rule library.
+Contains all lexer implementations and the lexer builder, and the StandardLexerRules rule library.
 
 com/martijndashorst/runcc/patterns/interpreter/parsergenerator/parsertables
 Contains all bottom-up syntax analysis implementations like SLR, LR, LALR, building on an AbstractParserTables class that can generate source.

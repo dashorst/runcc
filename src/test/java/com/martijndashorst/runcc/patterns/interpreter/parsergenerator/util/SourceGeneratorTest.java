@@ -16,29 +16,31 @@ import javax.tools.ToolProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Grammar;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParseResult.Parsed;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Parser;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.ParserTables;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Semantic;
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.builder.SerializedLexer;
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.parsertables.LALRParserTables;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.Syntax;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.builder.SyntaxBuilder;
 
 /** Generated source must compile as it is and do the same as what it was generated from. */
 class SourceGeneratorTest {
-	/** Has rules with zero to three symbols, and an empty rule that is not the last one of its nonterminal. */
-	private static final String GRAMMAR = "start ::= sign rule ; sign ::= | '-' ; rule ::= 'x' | 'y' | '(' rule ')' ;";
+	/**
+	 * Has rules with zero to three symbols, an empty rule that is not the last one of its nonterminal, and an
+	 * optional group, which gives a rule that Grammar resolves.
+	 */
+	private static final String GRAMMAR = "start ::= sign rule ('!')? ; sign ::= | '-' ; rule ::= 'x' | 'y' | '(' rule ')' ;";
 
 	@TempDir
 	Path directory;
 
 	@Test
 	void parserTables() throws Exception {
-		ParserTables built = new LALRParserTables(new SyntaxBuilder(GRAMMAR).getParserSyntax());
+		ParserTables built = Grammar.parse(GRAMMAR).parser().getParserTables();
 		ParserTables generated = (ParserTables) generate("LALR", "ExampleParserTables");
 
-		for (String input : List.of("x", "-y", "-((x))"))
+		for (String input : List.of("x", "-y!", "-((x))"))
 			assertEquals(reducedRules(built, input), reducedRules(generated, input));
 	}
 
@@ -53,14 +55,13 @@ class SourceGeneratorTest {
 	void semanticSkeleton() throws Exception {
 		Semantic generated = (Semantic) generate("semantic", "ExampleSemantic");
 
-		Parser parser = new Parser(new LALRParserTables(new SyntaxBuilder(GRAMMAR).getParserSyntax()),
-				new SerializedLexer(false).get(GRAMMAR));
-		assertEquals(new Parsed("start(2)"), parser.parse("-(x)", generated));
+		Parser parser = Grammar.parse(GRAMMAR).parser();
+		assertEquals(new Parsed("start(3)"), parser.parse("-(x)", generated));
 	}
 
 	private static List<String> reducedRules(ParserTables tables, String input) throws Exception {
 		List<String> rules = new ArrayList<>();
-		Parser parser = new Parser(tables, new SerializedLexer(false).get(GRAMMAR));
+		Parser parser = Grammar.parse(GRAMMAR).parser(tables);
 		rules.add("result " + parser.parse(input, (rule, results, ranges) -> {
 			rules.add(rule.toString());
 			return null;

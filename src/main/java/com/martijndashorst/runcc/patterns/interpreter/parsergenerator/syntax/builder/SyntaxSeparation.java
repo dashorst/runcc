@@ -9,16 +9,7 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.*;
 /**
 	Separates lexer from parser rules. Provides token and ignored symbols
 	after construction, which can be used for LexerBuilder construction.
-	<p>
-	Example:
-	<pre>
-		SyntaxSeparation separation = new SyntaxSeparation(new Syntax(myRules));
-		LexerBuilder builder = new LexerBuilder(separation.getLexerSyntax(), separation.getIgnoredSymbols());
-		Lexer lexer = builder.getLexer();
-		// when using the lexer standalone, you must put the token terminal symbols into it now:
-		lexer.setTerminals(separation.getTokenSymbols());
-		// when using a Parser the Parser will do this:
-	</pre>
+	<i>Grammar</i> uses this class, use <i>Grammar</i> to get a parser or lexer.
 	
 	@see com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.LexerBuilder
 	@author (c) 2002, Fritz Ritzberger
@@ -31,11 +22,11 @@ public class SyntaxSeparation
 	private Syntax lexerSyntax;
 	public static boolean DEBUG = true;
 
-	/** Splits a syntax into two syntaxes containing parser and lexer rules, tokens and ignored get collected. */
+	/** Splits a syntax into two syntaxes containing parser and lexer rules, tokens and ignored get collected. The passed syntax does not change. */
 	public SyntaxSeparation(Syntax syntax)
 		throws SyntaxException
 	{
-		separate(syntax, new IntArray(syntax.size()));
+		separate(new Syntax(syntax), new IntArray(syntax.size()));
 	}
 
 	/** Returns the lexer syntax that remains after removing all parser rules and token/ignored directives. */

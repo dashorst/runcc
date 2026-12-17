@@ -4,13 +4,11 @@ import java.util.*;
 import java.io.IOException;
 
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.*;
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.*;
+import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.StandardLexerRules;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.parsertables.LALRParserTables;
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.parsertables.ParserBuildException;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.*;
 
 /**
-	Connects SyntaxSeparation and LexerBuilder.
 	SyntaxBuilder builds a <i>Syntax</i> object from a text input which can be
 	File, InputStream, Reader, String, StringBuffer. Mind that you DO NOT need
 	a SyntaxBuilder to create a Syntax from a String [][] or a List of rule Lists!
@@ -38,37 +36,22 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.syntax.*;
 public class SyntaxBuilder
 {
 	private Syntax syntax;
-	private Syntax lexerSyntax, parserSyntax;
-	private Lexer lexer;
-	private List<String> tokenSymbols, ignoredSymbols;
 	private List<String> initialNonterminals;
 	
 	/**
 		Parse a syntax specification text and process it to a <i>Syntax</i> object.
-		The syntax, a Lexer, a parserSyntax and a token-symbol list will be retrieveable after construction.
+		Use <i>Grammar</i> to get a parser or lexer for it.
 		@param syntaxInput text to parse and build a syntax from, File, InputStream, Reader, String, StringBuffer.
 			If InputStream is used, no Reader will be wrapped around (raw byte input).
 	*/
 	public SyntaxBuilder(Object syntaxInput)
-		throws SyntaxException, LexerException, ParserBuildException, IOException
+		throws SyntaxException, IOException
 	{
-		// build the hardcoded default BNF lexer
-		
+		// the EBNF parser, with tables that main() generates from SyntaxBuilderSemantic.syntax
 		SyntaxSeparation.DEBUG = false;	// avoid output of syntax control messages
-		SyntaxSeparation separation = new SyntaxSeparation(new Syntax(StandardLexerRules.lexerSyntax));
+		Parser parser = Grammar.of(StandardLexerRules.lexerSyntax).parser(new SyntaxBuilderParserTables());
 		SyntaxSeparation.DEBUG = true;
 		
-		LexerBuilder builder = new LexerBuilder(separation.getLexerSyntax(), separation.getIgnoredSymbols());
-		Lexer lexer = builder.getLexer();
-		
-		// build the (hardcoded) BNF parser
-		
-		//ParserTables parserTables = new LALRParserTables(new Syntax(SyntaxUtil.ruleArrayToList(SyntaxBuilderSemantic.syntax)));
-		// COMMENT OUT FOLLOWING LINE AND COMMENT IN PREVIOUS LINE TO BUILD NEW SyntaxBuilderParserTables AFTER HAVING CHANGED SYNTAX!
-		ParserTables parserTables = new SyntaxBuilderParserTables();
-		
-		// start the BNF parser with syntax input
-		Parser parser = new Parser(parserTables, lexer);
 		initialNonterminals = new ArrayList<>(64);
 		Object value;
 		try	{
@@ -83,49 +66,7 @@ public class SyntaxBuilder
 		List<List<Object>> rules = new ArrayList<>();	// can not predict size
 		ArtificialRule.resolveArtificialRules(result, rules);
 		this.syntax = new Syntax(rules);
-		//System.err.println("Built result syntax:\n"+this.syntax);
 	}	
-
-	private void ensureSeparation()
-		throws SyntaxException
-	{
-		if (tokenSymbols == null)	{
-			SyntaxSeparation separation = new SyntaxSeparation(syntax);
-			this.tokenSymbols = separation.getTokenSymbols();
-			this.ignoredSymbols = separation.getIgnoredSymbols();
-			this.parserSyntax = separation.getParserSyntax();
-			this.lexerSyntax = separation.getLexerSyntax();
-		}
-	}
-
-
-	/** Returns a Lexer for the built syntax. */
-	public Lexer getLexer()
-		throws LexerException, SyntaxException
-	{
-		if (lexer == null)	{
-			ensureSeparation();
-			LexerBuilder builder = new LexerBuilder(lexerSyntax, ignoredSymbols);
-			this.lexer = builder.getLexer();
-		}
-		return this.lexer;
-	}
-
-	/** Returns only the ready-made parser syntax (to feed the parser tables). */
-	public Syntax getParserSyntax()
-		throws SyntaxException
-	{
-		ensureSeparation();
-		return this.parserSyntax;
-	}
-
-//	/** Returns the list of lexer token symbols for <i>setTerminals()</i> call if the Lexer is used standalone (without Parser). */
-//	public List getTokenSymbols()
-//		throws SyntaxException
-//	{
-//		ensureSeparation();
-//		return this.tokenSymbols;
-//	}
 
 	/** Returns the whole syntax (both parser and lexer syntax). */
 	public Syntax getSyntax()	{
