@@ -206,8 +206,9 @@ public class Consumer implements Comparable<Consumer>, Serializable {
 	 * this is 1.
 	 */
 	public int getStartVariance() {
-		if (this.variance > 0)
-			return this.variance;
+		int known = this.variance; // read once, other strategies may sort this consumer at the same time
+		if (known > 0)
+			return known;
 
 		if (getStartCharacter() != null)
 			return this.variance = 1;
@@ -233,10 +234,9 @@ public class Consumer implements Comparable<Consumer>, Serializable {
 	 * or repeatable or nullable consumer.
 	 */
 	public int getFixedLength() {
-		if (fixedLength >= 0) // never call toString() before all sequences have
-								// arrived
-			return fixedLength;
-		fixedLength = getSomeLength(false, new ArrayList<String>());
+		int fixedLength = this.fixedLength; // never call toString() before all sequences have arrived
+		if (fixedLength < 0)
+			this.fixedLength = fixedLength = getSomeLength(false, new ArrayList<String>());
 		return fixedLength;
 	}
 
@@ -245,12 +245,9 @@ public class Consumer implements Comparable<Consumer>, Serializable {
 	 * consumer (like "chars*"), but not before a character set.
 	 */
 	public int getStartLength() {
-		if (startLength >= 0) // never call toString() before all sequences have
-								// arrived
-			return startLength;
-		List<String> reason = new ArrayList<String>();
-		startLength = getSomeLength(true, reason);
-		// System.err.println("found start length "+startLength+" for rule "+rule+", sequence "+sequence+", reason "+reason);
+		int startLength = this.startLength; // never call toString() before all sequences have arrived
+		if (startLength < 0)
+			this.startLength = startLength = getSomeLength(true, new ArrayList<String>());
 		return startLength;
 	}
 
@@ -318,20 +315,6 @@ public class Consumer implements Comparable<Consumer>, Serializable {
 	}
 
 	// consume methods
-
-	/**
-	 * Passes the factory for Strategy objects to all contained
-	 * ConsumerAlternatives.
-	 */
-	public void setStrategyFactoryMethod(
-			StrategyFactoryMethod strategyFactoryMethod) {
-		for (int i = 0; i < sequence.size(); i++) {
-			Object c = sequence.get(i);
-			if (c instanceof Consumer) {
-				((Consumer) c).setStrategyFactoryMethod(strategyFactoryMethod);
-			}
-		}
-	}
 
 	/**
 	 * Reads from input. Returns null if input did not match, else a result tree

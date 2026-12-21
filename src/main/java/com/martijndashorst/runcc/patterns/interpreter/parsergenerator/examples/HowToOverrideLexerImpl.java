@@ -8,7 +8,6 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Parser;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Token;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.Consumer;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.LexerImpl;
-import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.lexer.Strategy;
 import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.parsertables.TableType;
 
 /**
@@ -25,10 +24,10 @@ public class HowToOverrideLexerImpl {
 				super(ignoredSymbols, charConsumers);
 			}
 
-			/** Could provide another lexing Strategy. */
+			/** Could convert the text of a token to another object. */
 			@Override
-			public Strategy newStrategy() {
-				return super.newStrategy();
+			protected Token createToken(String tokenIdentifier, String text, Token.Range range) {
+				return super.createToken(tokenIdentifier, text, range);
 			}
 		}
 		;
