@@ -17,8 +17,7 @@ import com.martijndashorst.runcc.util.Equals;
 class ConsumerAlternatives extends Consumer {
 	private static final long serialVersionUID = 1L;
 	private List<Object> alternates = new ArrayList<Object>(3);
-	private StrategyFactoryMethod strategyFactoryMethod;
-	private Strategy strategy;
+	private transient volatile Strategy strategy;
 
 	/** Create a list of alternative consumers, inserting passed consumer. */
 	ConsumerAlternatives(Consumer alternateConsumer) {
@@ -122,21 +121,22 @@ class ConsumerAlternatives extends Consumer {
 	 */
 	@Override
 	protected ResultTree consumeInternal(InputText input) throws IOException {
-		if (strategy == null) { // sort alternatives by their start/fixed length
-			strategy = strategyFactoryMethod != null ? strategyFactoryMethod
-					.newStrategy() : new Strategy();
+		Strategy.Match match = strategy().consume(input, input.peek(), null);
+		return match != null ? match.result() : null;
+	}
 
+	// built complete before it is shared, so scans at the same time see all alternatives
+	private Strategy strategy() {
+		Strategy strategy = this.strategy;
+		if (strategy == null) {
+			strategy = new Strategy();
 			for (int i = 0; i < alternates.size(); i++) {
 				Consumer cc = (Consumer) alternates.get(i);
 				strategy.addTokenConsumer(cc.rule.getNonterminal(), cc);
 			}
+			this.strategy = strategy;
 		}
-
-		Strategy.Item item = strategy.consume(input, input.peek(), null);
-		if (item != null)
-			return item.getResultTree();
-
-		return null;
+		return strategy;
 	}
 
 	/**
@@ -160,19 +160,4 @@ class ConsumerAlternatives extends Consumer {
 		listToString(alternates, sb, " | ", false);
 		return sb.toString();
 	}
-
-	/** Sets the factory for Strategy objects. */
-	@Override
-	public void setStrategyFactoryMethod(
-			StrategyFactoryMethod strategyFactoryMethod) {
-		if (this.strategyFactoryMethod == strategyFactoryMethod)
-			return; // a rule that refers to itself leads back here
-		this.strategyFactoryMethod = strategyFactoryMethod;
-
-		for (int i = 0; i < alternates.size(); i++) {
-			Consumer c = (Consumer) alternates.get(i);
-			c.setStrategyFactoryMethod(strategyFactoryMethod);
-		}
-	}
-
 }

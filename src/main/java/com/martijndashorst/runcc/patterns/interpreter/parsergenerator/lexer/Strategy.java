@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Enumeration;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -46,17 +47,23 @@ import com.martijndashorst.runcc.util.collections.AggregatingHashtable;
  * <li>If one matches, overlapping consumers without fixed start character are
  * tried, when one scans longer, it wins.</li>
  * </ul>
+ * A Strategy does not change while it scans, so several scans can use it at
+ * the same time.
  * 
  * @author Fritz Ritzberger
  */
 
 public class Strategy implements Serializable {
-	private boolean inited;
+	// sorted once, like before: sorting again can change the order of equal items
+	private volatile boolean inited;
 	private AggregatingHashtable<Character, Item> itemsWithStartChar = new AggregatingHashtable<>();
 	private List<Item> itemsWithoutStartChar = new ArrayList<>();
-	// an empty list marks an item that has no competitors
-	private AggregatingHashtable<Item, Item> competitiveGroups = new AggregatingHashtable<>();
+	private transient volatile Map<Item, List<Item>> competitiveGroups;
 	private boolean competeForLongestInput = true;
+
+	/** An item and what it scanned. */
+	public record Match(Item item, ResultTree result) {
+	}
 
 	public void setCompeteForLongestInput(boolean competeForLongestInput) {
 		this.competeForLongestInput = competeForLongestInput;
@@ -83,7 +90,8 @@ public class Strategy implements Serializable {
 		return false;
 	}
 
-	private void addConsumer(String symbol, Consumer cc) {
+	private synchronized void addConsumer(String symbol, Consumer cc) {
+		competitiveGroups = null;
 		Item item = new Item(symbol, cc);
 		Character c = item.consumer.getStartCharacter();
 		if (c != null)
@@ -107,43 +115,33 @@ public class Strategy implements Serializable {
 		return itemsWithoutStartChar;
 	}
 
-	// separate consumers with or without fixed start character, build hashtable
-	// for start characters
+	// sort the items and find their competitors before the first scan
 	private void init() {
-		if (inited == false) {
-			inited = true;
-			// sort items with start character
-			for (List<Item> items : itemsWithStartChar.values())
-				Collections.sort(items);
-			// sort items without start character
-			Collections.sort(itemsWithoutStartChar);
-		}
-	}
-
-	private List<Item> initCompetitors(Item candidate) {
-		List<Item> competitors = competitiveGroups.get(candidate);
-		if (competitors != null) // already inited
-			return competitors.isEmpty() ? null : competitors;
-
-		for (Enumeration<Item> e = new ItemEnumerator(); e.hasMoreElements();) { // search
-																			// a
-																			// competitor
-																			// among
-																			// all
-																			// items
-			Item item = e.nextElement();
-			if (item != candidate && item.consumer.overlaps(candidate.consumer)) {
-				// System.err.println("Found competitive consumers: candidate = "+candidate.consumer+", competitor = "+item.consumer);
-				competitiveGroups.add(candidate, item);
+		if (competitiveGroups != null)
+			return;
+		synchronized (this) {
+			if (competitiveGroups != null)
+				return;
+			if (inited == false) {
+				for (List<Item> items : itemsWithStartChar.values())
+					Collections.sort(items);
+				Collections.sort(itemsWithoutStartChar);
+				inited = true;
 			}
+
+			Map<Item, List<Item>> competitiveGroups = new HashMap<>();
+			for (Enumeration<Item> e = new ItemEnumerator(); e.hasMoreElements();) {
+				Item candidate = e.nextElement();
+				List<Item> competitors = new ArrayList<>();
+				for (Enumeration<Item> c = new ItemEnumerator(); c.hasMoreElements();) {
+					Item item = c.nextElement();
+					if (item != candidate && item.consumer.overlaps(candidate.consumer))
+						competitors.add(item);
+				}
+				competitiveGroups.putIfAbsent(candidate, competitors);
+			}
+			this.competitiveGroups = competitiveGroups;
 		}
-
-		competitors = competitiveGroups.get(candidate);
-		if (competitors == null) // no competitors were found, mark candidate
-									// with empty list
-			competitiveGroups.put(candidate, new ArrayList<>());
-
-		return competitors;
 	}
 
 	/**
@@ -157,7 +155,7 @@ public class Strategy implements Serializable {
 	 * @param expectedTokenSymbols
 	 *            expected token symbols (in key enumeration), can be null
 	 */
-	public Item consume(InputText input, int lookahead,
+	public Match consume(InputText input, int lookahead,
 			Map<String, ?> expectedTokenSymbols) throws IOException {
 		// try all scan-items by sort order, indexed ones first
 		List<List<Item>> allItems = Arrays.asList(
@@ -179,20 +177,15 @@ public class Strategy implements Serializable {
 						ResultTree result = item.consume(input);
 
 						if (result != null) { // consumer succeeded
-							if (competeForLongestInput) {
-								List<Item> competitors = initCompetitors(item);
-								if (competitors != null) {
-									int bestMark = input.getMark();
-									input.setMark(startMark);
-									item = checkCompetitiveGroups(result, item,
-											input, competitors, bestMark,
-											expectedTokenSymbols); // returns
-																	// item that
-																	// scans
-																	// longest
-								}
+							Match match = new Match(item, result);
+							List<Item> competitors = competitiveGroups.get(item);
+							if (competeForLongestInput && competitors.isEmpty() == false) {
+								int bestMark = input.getMark();
+								input.setMark(startMark);
+								match = checkCompetitiveGroups(match, input,
+										competitors, bestMark, expectedTokenSymbols);
 							}
-							return item;
+							return match;
 						}
 					}
 				} // end for all items
@@ -205,10 +198,10 @@ public class Strategy implements Serializable {
 		return null;
 	}
 
-	// loop competitive group of passed Item (if existent), return given Item or
-	// an Item that scans longer
-	private Item checkCompetitiveGroups(ResultTree result, Item item,
-			InputText input, List<Item> competitors, int bestMark,
+	// loop competitive group of the matched Item, return the given match or one
+	// that scans longer
+	private Match checkCompetitiveGroups(Match match, InputText input,
+			List<Item> competitors, int bestMark,
 			Map<String, ?> expectedTokenSymbols) throws IOException {
 		int max = bestMark - input.getMark();
 
@@ -229,7 +222,7 @@ public class Strategy implements Serializable {
 			if (r != null && len > max) { // scanned longer
 				bestMark = input.getMark();
 				max = len;
-				item = competitor;
+				match = new Match(competitor, r);
 			}
 
 			input.setMark(mark); // reset for next candidate
@@ -237,7 +230,7 @@ public class Strategy implements Serializable {
 
 		input.setMark(bestMark); // set mark forward to best scan result
 
-		return item;
+		return match;
 	}
 
 	/**
@@ -263,13 +256,11 @@ public class Strategy implements Serializable {
 
 	/**
 	 * The List item wrapper for toplevel consumers. Items can be sorted by
-	 * their relevance. They encapsulate a consumer, its token symbol and the
-	 * consumed lexer result.
+	 * their relevance. They encapsulate a consumer and its token symbol.
 	 */
 	public static class Item implements Comparable<Item>, Serializable {
 		private String symbol;
 		private Consumer consumer;
-		private transient ResultTree result;
 
 		public Item(String symbol, Consumer consumer) {
 			if (consumer == null)
@@ -283,12 +274,9 @@ public class Strategy implements Serializable {
 			this.consumer = consumer;
 		}
 
-		/**
-		 * Consumes from input by delegating to contained consumer, stores the
-		 * result.
-		 */
+		/** Consumes from input by delegating to contained consumer. */
 		public ResultTree consume(InputText input) throws IOException {
-			return result = consumer.consume(input);
+			return consumer.consume(input);
 		}
 
 		/**
@@ -303,10 +291,6 @@ public class Strategy implements Serializable {
 		public String getTokenIdentifier() {
 			return Token.isTerminal(symbol) ? symbol : Token.COMMAND_QUOTE
 					+ symbol + Token.COMMAND_QUOTE;
-		}
-
-		public ResultTree getResultTree() { // this is for ConsumerAlternatives
-			return result;
 		}
 
 		@Override

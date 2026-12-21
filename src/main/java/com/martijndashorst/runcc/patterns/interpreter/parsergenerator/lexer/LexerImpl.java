@@ -23,9 +23,9 @@ import com.martijndashorst.runcc.patterns.interpreter.parsergenerator.Token;
  * @author (c) 2002, Fritz Ritzberger
  */
 
-public class LexerImpl implements Lexer, StrategyFactoryMethod, Serializable {
+public class LexerImpl implements Lexer, Serializable {
 	private static final long serialVersionUID = 1L;
-	protected Strategy strategy;
+	private Strategy strategy = new Strategy();
 	private List<String> ignoredSymbols;
 	private Map<String, Consumer> charConsumers;
 	private transient InputText input;
@@ -75,31 +75,8 @@ public class LexerImpl implements Lexer, StrategyFactoryMethod, Serializable {
 		// ignored symbols will not be passed by the parser
 		for (String sym : ignoredSymbols) {
 			Consumer cc = charConsumers.get(sym);
-			ensureStrategy().addIgnoringConsumer(sym, cc);
+			strategy.addIgnoringConsumer(sym, cc);
 		}
-
-		// propagate this LexerImpl as StrategyFactoryMethod to
-		// ConsumerAlternatives
-		for (Consumer c : charConsumers.values()) {
-			if (c instanceof ConsumerAlternatives) {
-				((ConsumerAlternatives) c).setStrategyFactoryMethod(this);
-			}
-		}
-	}
-
-	private Strategy ensureStrategy() {
-		if (strategy == null)
-			strategy = newStrategy();
-		return strategy;
-	}
-
-	/**
-	 * Implements StrategyFactoryMethod. To be overridden to create a derived
-	 * Strategy implementation.
-	 */
-	@Override
-	public Strategy newStrategy() {
-		return new Strategy();
 	}
 
 	/**
@@ -108,7 +85,7 @@ public class LexerImpl implements Lexer, StrategyFactoryMethod, Serializable {
 	 * scan item (without fixed start character) that scnas longest wins.
 	 */
 	public void setCompeteForLongestInput(boolean competeForLongestInput) {
-		ensureStrategy().setCompeteForLongestInput(competeForLongestInput);
+		strategy.setCompeteForLongestInput(competeForLongestInput);
 	}
 
 	// implementing Lexer
@@ -146,7 +123,7 @@ public class LexerImpl implements Lexer, StrategyFactoryMethod, Serializable {
 			String text = symbol.substring(1, symbol.length() - 1); // remove
 																	// quotes
 
-			if (ensureStrategy().hasTerminal(symbol) == false) { // could have
+			if (strategy.hasTerminal(symbol) == false) { // could have
 																	// been
 																	// called
 																	// for
@@ -162,9 +139,9 @@ public class LexerImpl implements Lexer, StrategyFactoryMethod, Serializable {
 								"Lexer token is not among character consumers: "
 										+ text);
 					else
-						ensureStrategy().addTokenConsumer(symbol, cc);
+						strategy.addTokenConsumer(symbol, cc);
 				} else {
-					ensureStrategy().addTokenConsumer(symbol,
+					strategy.addTokenConsumer(symbol,
 							new Consumer(text));
 				}
 			}
@@ -232,9 +209,10 @@ public class LexerImpl implements Lexer, StrategyFactoryMethod, Serializable {
 					start));
 
 		// not EOF, there must be a lexer item or error
-		Strategy.Item item = getNextLexerItem(expectedTokenSymbols, c);
+		Strategy.Match match = getNextLexerItem(expectedTokenSymbols, c);
 
-		if (item != null) { // successful scan
+		if (match != null) { // successful scan
+			Strategy.Item item = match.item();
 			if (ignoredSymbols != null
 					&& ignoredSymbols.indexOf(item.getSymbol()) >= 0) {
 				if (listeners != null && listeners.size() > 0) // creating a
@@ -245,11 +223,11 @@ public class LexerImpl implements Lexer, StrategyFactoryMethod, Serializable {
 																// present
 					fireTokenReceived(
 							createToken(item.getTokenIdentifier(),
-									item.getResultTree(), lexerSemantic), true);
+									match.result(), lexerSemantic), true);
 				return getNextToken(expectedTokenSymbols);
 			} else {
 				Token token = createToken(item.getTokenIdentifier(),
-						item.getResultTree(), lexerSemantic);
+						match.result(), lexerSemantic);
 				fireTokenReceived(token, false);
 				return token;
 			}
@@ -263,19 +241,15 @@ public class LexerImpl implements Lexer, StrategyFactoryMethod, Serializable {
 	}
 
 	// strategic scan of next item
-	private Strategy.Item getNextLexerItem(
+	private Strategy.Match getNextLexerItem(
 			Map<String, ?> expectedTokenSymbols, int lookahead) throws IOException {
-		if (strategy == null)
-			throw new IllegalStateException(
-					"Lexer has no terminals, call setTerminals(syntaxSeparation.getTokenSymbols()).");
-
-		Strategy.Item item = strategy.consume(input, lookahead,
+		Strategy.Match match = strategy.consume(input, lookahead,
 				expectedTokenSymbols);
 
-		if (item != null)
+		if (match != null)
 			input.resolveBuffer(); // forget old contents
 
-		return item;
+		return match;
 	}
 
 	// calls the token listeners with scanned token
@@ -339,11 +313,11 @@ public class LexerImpl implements Lexer, StrategyFactoryMethod, Serializable {
 		boolean error = eof;
 
 		if (error == false) {
-			Strategy.Item item = getNextLexerItem(null, c);
-			error = (item == null || item.getTokenIdentifier() == null);
+			Strategy.Match match = getNextLexerItem(null, c);
+			error = (match == null || match.item().getTokenIdentifier() == null);
 
 			if (error == false && lexerSemantic != null)
-				loopResultTree(item.getResultTree(), lexerSemantic);
+				loopResultTree(match.result(), lexerSemantic);
 
 			c = input.peek();
 			eof = (c == Input.EOF);
